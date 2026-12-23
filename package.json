@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "balance": "node tools/balance.ts",
     "models": "node tools/models/main.ts",
+    "icons": "node tools/icons/main.ts",
     "glb-viewer": "vite --config tools/glb-viewer/vite.config.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

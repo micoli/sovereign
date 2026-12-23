@@ -5,8 +5,9 @@ const PORT = 4183
 // The reference screen is a small phone, held in portrait.
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 90_000,
-  workers: 1,
+  timeout: process.env.CI ? 240_000 : 90_000,
+  fullyParallel: true,
+  workers: 3,
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'fr-FR',

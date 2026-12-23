@@ -12,6 +12,7 @@ export const en: Messages = {
     join: 'Join',
     code: 'Code or link',
     badCode: 'Unknown code or link',
+    update: 'New version: update',
     resumeSolo: 'Resume the solo game',
     resume: 'Resume game {code}',
   },

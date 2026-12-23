@@ -9,6 +9,7 @@ import { LanguageProvider } from '../i18n/LanguageProvider.tsx'
 import { type JoinTarget, parseJoin } from '../net/codes.ts'
 import { findResumable, joinGame } from '../net/connect.ts'
 import { loadActive, loadName } from '../net/storage.ts'
+import { watchVersions } from '../pwa/update.ts'
 import { connect, resume } from '../store/gameStore.ts'
 import { App } from './App.tsx'
 
@@ -30,6 +31,7 @@ const comeBack = async () => {
 
 const invitation = takeInvitation()
 initAudio()
+watchVersions()
 // The numerals of the board are drawn on canvases, which do not wait for the font.
 const fonts = Promise.all([
   document.fonts.load('40px "Bowlby One"', '0123456789'),

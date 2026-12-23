@@ -10,6 +10,7 @@ export const fr = {
     join: 'Rejoindre',
     code: 'Code ou lien',
     badCode: 'Code ou lien non reconnu',
+    update: 'Nouvelle version : mettre à jour',
     resumeSolo: 'Reprendre la partie solo',
     resume: 'Reprendre la partie {code}',
   },

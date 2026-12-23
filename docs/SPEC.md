@@ -123,6 +123,7 @@ Seul contre trois Bots normaux (part équitable : 25 %), un Bot facile gagne 11 
 3. ✅ Solo complet jouable.
 4. ✅ Multijoueur : Lobby, migration, Absents.
 5. ✅ Assets définitifs, sons synthétisés, aide et finitions.
+6. ✅ PWA, tests de bout en bout, CI et GitHub Pages.
 
 ## Hors v1
 

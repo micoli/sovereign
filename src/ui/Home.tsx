@@ -5,6 +5,7 @@ import { NAME_LENGTH } from '../match/constants.ts'
 import { type JoinTarget, parseJoin } from '../net/codes.ts'
 import { findResumables, hostGame, joinGame, playSolo, type Resumable, SOLO } from '../net/connect.ts'
 import { loadName, saveName } from '../net/storage.ts'
+import { useVersion } from '../pwa/version.ts'
 import { connect, resume } from '../store/gameStore.ts'
 import { Key } from './Key.tsx'
 import { MapArt } from './MapArt.tsx'
@@ -16,6 +17,7 @@ export const Home = ({ invitation }: { invitation: JoinTarget | null }) => {
   const [code, setCode] = useState(invitation?.code ?? '')
   const [wrong, setWrong] = useState(false)
   const [resumables, setResumables] = useState<Resumable[]>([])
+  const install = useVersion((state) => state.install)
   const called = name.trim() || t.home.namePlaceholder
 
   useEffect(() => {
@@ -58,6 +60,7 @@ export const Home = ({ invitation }: { invitation: JoinTarget | null }) => {
         <p>{t.home.tagline}</p>
       </header>
       <section>
+        {install && <Key onClick={install}>{t.home.update}</Key>}
         <label className="field">
           {t.home.name}
           <input
