@@ -16,15 +16,17 @@ export type DecreeSymbol = (typeof SYMBOLS)[number]
 export const TRADE_VALUES: Record<DecreeSymbol | 'mixed', number> = { port: 4, forge: 6, lighthouse: 8, mixed: 10 }
 
 // Indexed by the number of players at the start.
+export const CAPITALS_TO_DOMINATE: Record<number, number> = { 2: 2, 3: 3, 4: 3, 5: 3, 6: 4 }
 export const ROUNDS: Record<number, number> = { 2: 12, 3: 12, 4: 12, 5: 10, 6: 8 }
 export const STARTING_ARMIES: Record<number, number> = { 2: 38, 3: 28, 4: 22, 5: 18, 6: 15 }
-// Extra armies by seat in the turn order: the last players act on a board already shaped by the others.
+// Extra armies by seat in the turn order, tuned with `npm run balance`: alone against one opponent the first to act has the edge,
+// with more players the last ones do, since nobody answers their last turn.
 export const COMPENSATION: Record<number, readonly number[]> = {
-  2: [0, 3],
-  3: [0, 2, 3],
-  4: [0, 1, 2, 3],
-  5: [0, 1, 2, 3, 3],
-  6: [0, 1, 1, 2, 3, 3],
+  2: [0, 8],
+  3: [1, 1, 0],
+  4: [2, 1, 1, 0],
+  5: [3, 2, 1, 0, 0],
+  6: [7, 4, 2, 1, 0, 0],
 }
 
 // Chances that the game stops after each of the last possible rounds.

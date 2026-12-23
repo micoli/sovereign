@@ -1,5 +1,11 @@
 import { REGIONS, TERRITORIES } from '../content/archipelago.ts'
-import { CAPITAL_POINTS, MIN_REINFORCEMENTS, OWN_CAPITAL_REINFORCEMENT, TERRITORIES_PER_REINFORCEMENT } from '../content/ruleset.ts'
+import {
+  CAPITAL_POINTS,
+  CAPITALS_TO_DOMINATE,
+  MIN_REINFORCEMENTS,
+  OWN_CAPITAL_REINFORCEMENT,
+  TERRITORIES_PER_REINFORCEMENT,
+} from '../content/ruleset.ts'
 import type { GameState } from './types.ts'
 
 type Board = Pick<GameState, 'owner' | 'armies' | 'capitals'>
@@ -43,7 +49,8 @@ export const reinforcementsFor = (board: Board, player: number) => {
   )
 }
 
-export const capitalsToDominate = (players: number) => Math.floor(players / 2) + 1
+export const dominates = (board: Pick<Board, 'owner' | 'capitals'>, player: number) =>
+  capitalsHeld(board, player) >= CAPITALS_TO_DOMINATE[board.capitals.length]
 
 const compare = (a: Standing, b: Standing) => a.score - b.score || a.capitals - b.capitals || a.armies - b.armies
 

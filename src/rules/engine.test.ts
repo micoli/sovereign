@@ -242,12 +242,23 @@ describe('end of turn', () => {
     expect(currentPlayer(moved)).not.toBe(player)
   })
 
-  it('wins by domination with more than half of the capitals', () => {
-    const state = placeAll(started())
-    const player = currentPlayer(state)
-    const other = state.capitals[(player + 1) % 3]!
-    state.owner[other] = player
-    expect(applyAction(state, player, { type: 'end' })).toMatchObject({ phase: 'ended', ending: 'domination', winners: [player] })
+  it('wins by domination when the capitals are still held at the start of the next turn', () => {
+    const claiming = () => {
+      const state = placeAll(started())
+      const player = currentPlayer(state)
+      state.capitals.forEach((capital) => {
+        state.owner[capital!] = player
+      })
+      return { player, state: applyAction(state, player, { type: 'end' })! }
+    }
+    const { player, state } = claiming()
+    expect(state.phase).toBe('reinforce')
+    expect(state.events).toContainEqual(expect.objectContaining({ type: 'claim', player }))
+    expect(expireTurn(expireTurn(state))).toMatchObject({ phase: 'ended', ending: 'domination', winners: [player] })
+
+    const { state: contested } = claiming()
+    contested.owner[contested.capitals[(player + 1) % 3]!] = (player + 1) % 3
+    expect(expireTurn(expireTurn(contested)).phase).toBe('reinforce')
   })
 
   it('never goes past the last round, and only draws the ending in the last three', () => {

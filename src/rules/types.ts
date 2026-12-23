@@ -26,6 +26,8 @@ export type GameEvent =
   | { type: 'advance'; player: number; from: number; to: number; count: number }
   | { type: 'transfer'; player: number; from: number; to: number; count: number }
   | { type: 'eliminated'; player: number; by: number }
+  // The player holds enough capitals to win, if they still do when their next turn starts.
+  | { type: 'claim'; player: number }
   | { type: 'draw'; round: number; chance: number; stopped: boolean }
   | { type: 'end'; ending: Ending; winners: number[] }
 

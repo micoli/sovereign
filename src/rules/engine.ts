@@ -3,16 +3,7 @@ import { ENDING_CHANCES, FORCED_TRADE_HAND, SYMBOLS } from '../content/ruleset.t
 import { bestTrade, holds, tradeValue, withoutDecrees } from './decrees.ts'
 import { attackerLosses, diceFor } from './odds.ts'
 import { pick, random, randomBelow } from './random.ts'
-import {
-  capitalsHeld,
-  capitalsToDominate,
-  leaders,
-  reachable,
-  reinforcementsFor,
-  standingOf,
-  targetsOf,
-  territoriesOf,
-} from './standing.ts'
+import { dominates, leaders, reachable, reinforcementsFor, standingOf, targetsOf, territoriesOf } from './standing.ts'
 import type { Ending, GameAction, GameEvent, GameState } from './types.ts'
 
 const EVENTS_KEPT = 24
@@ -45,6 +36,7 @@ const recordScores = (state: GameState) => {
 
 const beginTurn = (state: GameState) => {
   const player = currentPlayer(state)
+  if (dominates(state, player)) return finish(state, 'domination', [player])
   state.phase = 'reinforce'
   state.conquered = false
   state.interrupted = false
@@ -74,7 +66,7 @@ const survivors = (state: GameState) => state.alive.flatMap((alive, player) => (
 const endTurn = (state: GameState) => {
   const player = currentPlayer(state)
   if (state.conquered) state.decrees[player].push(pick(state, SYMBOLS))
-  if (capitalsHeld(state, player) >= capitalsToDominate(state.capitals.length)) return finish(state, 'domination', [player])
+  if (dominates(state, player)) log(state, { type: 'claim', player })
   let turn = state.turn + 1
   while (turn < state.order.length && !state.alive[state.order[turn]]) turn++
   if (turn < state.order.length) {

@@ -20,7 +20,10 @@ Suite de Tours où chaque Joueur encore en jeu a joué une fois.
 _Éviter_ : round, tour de table
 
 **Domination** :
-Victoire immédiate d'un Joueur resté seul en jeu, ou qui tient plus de la moitié des Capitales de départ à la fin de son Tour.
+Victoire immédiate d'un Joueur resté seul en jeu, ou qui tient assez de Capitales de départ au début de son Tour.
+
+**Prétendant** :
+Joueur qui tient assez de Capitales pour gagner par Domination s'il les conserve jusqu'à son prochain Tour.
 
 **Score** :
 Total de points comparé à la fin de la dernière Manche : Territoires, bonus des Régions tenues et Capitales tenues.

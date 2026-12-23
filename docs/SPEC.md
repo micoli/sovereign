@@ -19,7 +19,7 @@ Les valeurs marquées ⚙ sont des points de départ, à régler par simulation 
 
 1. Répartition aléatoire et équitable des Territoires et des armées.
 2. Chaque Joueur choisit sa Capitale parmi ses Territoires, en secret et en même temps, en 20 s. Sans choix, elle est tirée au sort.
-3. Révélation des Capitales, puis tirage de l'ordre de jeu. Les derniers reçoivent des armées de compensation ⚙.
+3. Révélation des Capitales, puis tirage de l'ordre de jeu. Des armées de compensation ⚙ corrigent l'avantage de position : à 2, elles vont au second ; à 3 et plus, aux premiers, car personne ne répond au dernier Tour.
 
 ### Tour
 
@@ -43,11 +43,11 @@ Les valeurs marquées ⚙ sont des points de départ, à régler par simulation 
 
 ### Fin de partie
 
-- **Domination** : un Joueur est seul en jeu, ou tient plus de la moitié des Capitales de départ à la fin de son Tour.
+- **Domination** : un Joueur est seul en jeu, ou tient assez de Capitales de départ au début de son Tour. Les conquérir ne suffit donc pas : les autres ont un tour de table pour réagir, après une annonce publique. Sans ce délai, les simulations finissaient dès la première Manche à 3 Joueurs.
 
   | Joueurs au départ | 2 | 3 | 4 | 5 | 6 |
   | --- | --- | --- | --- | --- | --- |
-  | Capitales à tenir | 2 | 2 | 3 | 3 | 4 |
+  | Capitales à tenir | 2 | 3 | 3 | 3 | 4 |
 
 - **Fin incertaine** : à la fin de l'avant-avant-dernière Manche possible, la partie s'arrête avec 1 chance sur 3, puis 1 sur 2 à la suivante, puis à coup sûr. Avec 12 Manches, elle finit donc à la 10e, 11e ou 12e.
 - **Score** : 1 point par Territoire, le bonus de chaque Région tenue, 3 points par Capitale tenue. Égalité départagée par les Capitales, puis les armées, sinon victoire partagée.
@@ -86,6 +86,20 @@ Les valeurs marquées ⚙ sont des points de départ, à régler par simulation 
 - Trois difficultés (facile, normal, difficile) et trois Tempéraments (expansif, prudent, rancunier).
 - Un Tour dure environ 5 s, accélérable en solo.
 
+## Équilibrage
+
+Mesuré par `npm run balance` : 600 parties entre Bots normaux par nombre de Joueurs, le 2026-12-23.
+
+| Joueurs | Victoires selon l'ordre de jeu | Manches | Domination / Score |
+| --- | --- | --- | --- |
+| 2 | 45, 56 % | 5,9 | 94 / 5 % |
+| 3 | 36, 32, 32 % | 9,5 | 51 / 46 % |
+| 4 | 23, 25, 29, 23 % | 9,3 | 55 / 45 % |
+| 5 | 21, 20, 19, 19, 22 % | 7,8 | 55 / 45 % |
+| 6 | 16, 16, 14, 16, 16, 22 % | 6,9 | 14 / 86 % |
+
+Seul contre trois Bots normaux (part équitable : 25 %), un Bot facile gagne 11 % des parties, un normal 24 % et un difficile 30 %. Limite : l'écart entre normal et difficile reste modeste, et l'équilibre entre humains n'a pas été mesuré.
+
 ## Multijoueur
 
 - Création, code, lien ou QR d'invitation, puis Lobby réglé par l'Hôte, comme dans hexarchy.
@@ -105,7 +119,7 @@ Les valeurs marquées ⚙ sont des points de départ, à régler par simulation 
 ## Jalons
 
 1. ✅ Prototype jetable de direction artistique, laqué contre sérigraphie, au format SE3.
-2. Moteur de règles, Carte et simulations entre Bots.
+2. ✅ Moteur de règles, Carte et simulations entre Bots.
 3. Solo complet jouable.
 4. Multijoueur : Lobby, migration, Absents.
 5. Assets définitifs, sons synthétisés, aide et finitions.
