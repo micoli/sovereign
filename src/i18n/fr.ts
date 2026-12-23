@@ -171,6 +171,7 @@ export const fr = {
     hostAway: 'L’hôte ne répond plus',
     hostAwayHint: 'La partie attend son retour. Sinon, un autre joueur prend le relais dans quelques secondes.',
     hostLeft: 'L’hôte a quitté la partie.',
+    hostLeftHint: 'Garde cette page ouverte : la partie reprendra s’il revient.',
     replaced: 'Ta place est utilisée sur un autre appareil.',
     home: 'Retour à l’accueil',
   },

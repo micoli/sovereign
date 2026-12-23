@@ -14,7 +14,8 @@ export const App = ({ invitation }: { invitation: JoinTarget | null }) => {
   if (!connection) return <Home invitation={invitation} />
   if (error === 'full') return <Notice title={t.net.full} />
   if (error === 'replaced') return <Notice title={t.net.replaced} />
-  if (error === 'hostLeft') return <Notice title={t.net.hostLeft} />
+  if (error === 'hostLeft') return <Notice title={t.net.hostLeft} hint={t.net.hostLeftHint} />
+  if (!live && connection.session.hosting) return null
   if (!live) return <Notice title={fill(t.net.connecting, { code: connection.code ?? '' })} hint={t.net.connectingHint} />
   return (
     <>

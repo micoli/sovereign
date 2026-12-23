@@ -3,9 +3,9 @@ import { fill } from '../i18n/fill.ts'
 import { useI18n } from '../i18n/language.ts'
 import { NAME_LENGTH } from '../match/constants.ts'
 import { type JoinTarget, parseJoin } from '../net/codes.ts'
-import { findResumables, hostGame, joinGame, playSolo, type Resumable, resumeGame, SOLO } from '../net/connect.ts'
+import { findResumables, hostGame, joinGame, playSolo, type Resumable, SOLO } from '../net/connect.ts'
 import { loadName, saveName } from '../net/storage.ts'
-import { connect } from '../store/gameStore.ts'
+import { connect, resume } from '../store/gameStore.ts'
 import { Key } from './Key.tsx'
 import { MapArt } from './MapArt.tsx'
 import { Preferences } from './Preferences.tsx'
@@ -73,7 +73,7 @@ export const Home = ({ invitation }: { invitation: JoinTarget | null }) => {
         </label>
         {invitation && joining}
         {resumables.map((game) => (
-          <Key key={game.code} tone="black" onClick={() => connect(resumeGame(game))}>
+          <Key key={game.code} tone="black" onClick={() => resume(game)}>
             {game.code === SOLO ? t.home.resumeSolo : fill(t.home.resume, { code: game.code })}
           </Key>
         ))}

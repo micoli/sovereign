@@ -6,9 +6,9 @@ import { createRoot } from 'react-dom/client'
 import { initAudio } from '../audio/player.ts'
 import { LanguageProvider } from '../i18n/LanguageProvider.tsx'
 import { type JoinTarget, parseJoin } from '../net/codes.ts'
-import { findResumable, joinGame, resumeGame } from '../net/connect.ts'
+import { findResumable, joinGame } from '../net/connect.ts'
 import { loadActive, loadName } from '../net/storage.ts'
-import { connect } from '../store/gameStore.ts'
+import { connect, resume } from '../store/gameStore.ts'
 import { App } from './App.tsx'
 
 // The link may carry the token of a seat: it does not stay in the address bar.
@@ -23,7 +23,7 @@ const comeBack = async () => {
   const active = loadActive()
   if (!active) return
   const resumable = active.hosting ? await findResumable(active.code) : null
-  if (resumable) return connect(resumeGame(resumable))
+  if (resumable) return resume(resumable)
   if (!active.hosting) connect(joinGame(active.code, loadName()))
 }
 

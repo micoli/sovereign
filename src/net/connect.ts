@@ -7,6 +7,10 @@ import { lastHosted, rememberActive, rememberHosted, savedGames, tokenFor } from
 const APP_ID = 'micoli-sovereign'
 export const SOLO = 'solo'
 
+// Until the guests replace a missing host, its return wins; later, their game has moved on without it.
+const FRESH_MS = 20_000
+const PROBE_MS = 8_000
+
 export interface Connection {
   session: GameSession
   // Null when playing alone, without any network.
@@ -20,6 +24,9 @@ const keeping =
   (replica, selfId) => {
     const { game } = replica.game
     if (!game) return
+    // A guest promoted to host comes back as one.
+    rememberActive({ code, hosting: true })
+    if (code !== SOLO) rememberHosted(code)
     if (game.phase === 'ended') return void savedGames.clear(code)
     void savedGames.save(code, { replica, selfId, savedAt: Date.now() })
   }
@@ -62,11 +69,39 @@ export interface Resumable {
   saved: SavedGame<GameProtocol>
 }
 
-export const resumeGame = ({ code, saved }: Resumable) => {
-  const seat = saved.replica.seats.find(([, { id }]) => id === saved.selfId)
+const seatIn = ({ replica, selfId }: SavedGame<GameProtocol>) => replica.seats.find(([, { id }]) => id === selfId)
+
+const resumeAsHost = ({ code, saved }: Resumable) => {
+  const seat = seatIn(saved)
   const token = tokenFor(code, seat?.[0])
   rememberActive({ code, hosting: true })
   return connectionTo(code, token, GameSession.resume(transportFor(code), { name: seat?.[1].name ?? '', token }, saved, keeping(code)))
+}
+
+// Comes back to a game this device was hosting, unless somebody else hosts it by now.
+export const resumeGame = (game: Resumable, connectTo: (connection: Connection) => void, isWanted: (connection: Connection) => boolean) => {
+  const { code, saved } = game
+  if (code === SOLO) return connectTo(resumeAsHost(game))
+  if (Date.now() - saved.savedAt < FRESH_MS) {
+    // One epoch ahead of a guest that would be taking over right now.
+    const replica = { ...saved.replica, epoch: saved.replica.epoch + 1 }
+    return connectTo(resumeAsHost({ code, saved: { ...saved, replica } }))
+  }
+  const seat = seatIn(saved)
+  const probe = joinGame(code, seat?.[1].name ?? '', seat?.[0])
+  rememberActive({ code, hosting: true })
+  const giveUp = setTimeout(async () => {
+    unsubscribe()
+    if (!isWanted(probe)) return
+    await probe.session.leave()
+    connectTo(resumeAsHost(game))
+  }, PROBE_MS)
+  const unsubscribe = probe.session.subscribe(({ snapshot }) => {
+    if (!snapshot) return
+    clearTimeout(giveUp)
+    unsubscribe()
+  })
+  connectTo(probe)
 }
 
 export const findResumable = async (code: string | null): Promise<Resumable | null> => {

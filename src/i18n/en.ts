@@ -173,6 +173,7 @@ export const en: Messages = {
     hostAway: 'The host is not answering',
     hostAwayHint: 'The game waits for them. Otherwise another player takes over in a few seconds.',
     hostLeft: 'The host has left the game.',
+    hostLeftHint: 'Keep this page open: the game goes on if they come back.',
     replaced: 'Your seat is in use on another device.',
     home: 'Back to the home page',
   },

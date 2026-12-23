@@ -2,8 +2,8 @@ import type { SessionState } from '@micoli/p2p-game'
 import { create } from 'zustand'
 import { FAST_DICE } from '../match/constants.ts'
 import type { MatchAction, Snapshot } from '../match/types.ts'
-import type { Connection } from '../net/connect.ts'
-import { forgetActive, savedGames } from '../net/storage.ts'
+import { type Connection, type Resumable, resumeGame } from '../net/connect.ts'
+import { forgetActive } from '../net/storage.ts'
 import type { GameAction, GameView, LoggedEvent } from '../rules/types.ts'
 
 export type AssaultEvent = Extract<LoggedEvent, { type: 'assault' }>
@@ -70,6 +70,8 @@ export const connect = (connection: Connection) => {
   unsubscribe = connection.session.subscribe(receive)
 }
 
+export const resume = (game: Resumable) => resumeGame(game, connect, (connection) => useGame.getState().connection === connection)
+
 export const leave = () => {
   const { connection } = useGame.getState()
   unsubscribe()
@@ -78,12 +80,6 @@ export const leave = () => {
   forgetActive()
   void connection?.session.leave()
   useGame.setState(INITIAL)
-}
-
-// Leaves for good: the game cannot be resumed from this device.
-export const abandon = (code: string) => {
-  leave()
-  void savedGames.clear(code)
 }
 
 export const act = (action: MatchAction) => useGame.getState().connection?.session.act(action)

@@ -104,7 +104,7 @@ Seul contre trois Bots normaux (part équitable : 25 %), un Bot facile gagne 11 
 
 - Création, code, lien ou QR d'invitation, puis Lobby réglé par l'Hôte, comme dans hexarchy.
 - **Absent** : un Joueur déconnecté depuis 15 s, ou inactif deux Tours de suite, voit ses Tours joués par un Bot normal ; il reprend la main à son retour ou dès qu'il touche l'écran.
-- **Migration** : le Successeur reprend la partie si l'Hôte reste injoignable. L'Hôte garde aussi une sauvegarde locale.
+- **Migration** : le Successeur reprend la partie si l'Hôte reste injoignable. L'Hôte garde aussi une sauvegarde locale : revenu en moins de 20 s, il reprend l'hébergement ; plus tard, il cherche d'abord si quelqu'un d'autre héberge la partie.
 - Emotes, ping sur un Territoire et chat texte, replié par défaut sur téléphone. Pas de voix ni d'alliances formelles.
 
 ## Architecture
@@ -121,7 +121,7 @@ Seul contre trois Bots normaux (part équitable : 25 %), un Bot facile gagne 11 
 1. ✅ Prototype jetable de direction artistique, laqué contre sérigraphie, au format SE3.
 2. ✅ Moteur de règles, Carte et simulations entre Bots.
 3. ✅ Solo complet jouable.
-4. Multijoueur : Lobby, migration, Absents.
+4. ✅ Multijoueur : Lobby, migration, Absents.
 5. Assets définitifs, sons synthétisés, aide et finitions.
 
 ## Hors v1
