@@ -1,4 +1,5 @@
 import {
+  type BufferGeometry,
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
@@ -7,6 +8,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  type Object3D,
   PMREMGenerator,
   RingGeometry,
   ShadowMaterial,
@@ -14,7 +16,8 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { REGIONS, SEA_ROUTES, TERRITORIES, type Territory } from '../content/archipelago.ts'
 import { ENAMEL, inkOn, isLight, MAPLE, WALNUT } from '../content/colors.ts'
-import { capitalGeometry, dulled, lacquer, type Numeral, numeral, pawnGeometry, regionLabel, sheet, slab, woodGrain } from './pieces.ts'
+import type { Models } from './models.ts'
+import { dulled, lacquer, type Numeral, numeral, regionLabel, sheet, slab, woodGrain } from './pieces.ts'
 import { Stage } from './stage.ts'
 
 const PLATE_TOP = 0.36
@@ -29,6 +32,24 @@ const LABELS = [
   [6, 13.6],
   [8.65, 13.65],
 ] as const
+
+// Decor in the free water, mostly seen on wide screens: model, position, heading and size.
+const DECOR = [
+  ['boat', 0.5, 4.32, 0.5, 0.5],
+  ['boat', -1.9, 3.1, -0.4, 1.1],
+  ['boat', 12.6, 9.2, 0.7, 1.3],
+  ['lighthouse', -1.1, 11.2, 0, 0.8],
+  ['buoy', 11.4, 3.4, 0, 1],
+  ['buoy', -1.1, 7.6, 0, 0.9],
+] as const
+
+const shadowed = (model: Object3D) => {
+  const copy = model.clone()
+  copy.traverse((node) => {
+    node.castShadow = true
+  })
+  return copy
+}
 
 export interface BoardState {
   // Enamel of each territory.
@@ -48,8 +69,8 @@ interface Piece {
   group: Group
   plate: Mesh<ReturnType<typeof slab>, MeshPhysicalMaterial>
   rim: Mesh<ReturnType<typeof slab>, MeshBasicMaterial>
-  pawn: Mesh<ReturnType<typeof pawnGeometry>, MeshPhysicalMaterial>
-  capital: Mesh
+  pawn: Mesh<BufferGeometry, MeshPhysicalMaterial>
+  capital: Object3D
   label: Numeral
   lift: number
   color: number
@@ -65,17 +86,17 @@ interface Ping {
 export class Board {
   readonly stage: Stage
   private readonly pieces: Piece[]
-  private readonly pawns = ENAMEL.map((_, color) => pawnGeometry(color))
+  private readonly models: Models
   private pings: Ping[] = []
   private last = 0
 
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement, models: Models) {
+    this.models = models
     this.stage = new Stage(host)
     this.light()
     this.layTable()
     const grain = woodGrain()
-    const brass = new MeshPhysicalMaterial({ color: '#f4c24a', metalness: 0.9, roughness: 0.25 })
-    this.pieces = TERRITORIES.map((territory) => this.layPiece(territory, grain, brass))
+    this.pieces = TERRITORIES.map((territory) => this.layPiece(territory, grain))
     this.stage.onFrame = (time) => this.animate(time)
   }
 
@@ -89,7 +110,7 @@ export class Board {
       piece.plate.material.color.copy(dulled(ENAMEL[color], dimmed && !live))
       piece.rim.visible = ringed.includes(id)
       piece.lift = id === lifted ? 0.32 : ringed.includes(id) ? 0.16 : 0
-      piece.pawn.geometry = this.pawns[color]
+      piece.pawn.geometry = this.models.pawns[color]
       piece.pawn.material.color.set(isLight(color) ? '#8a4a28' : '#f0b973')
       const total = armies[id] + (draft[id] ?? 0)
       piece.pawn.scale.setScalar(total >= 10 ? 1.05 : total >= 5 ? 0.86 : 0.68)
@@ -155,7 +176,7 @@ export class Board {
     sun.target.position.set(5, 0, 7)
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
-    Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, far: 40 })
+    Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 9, bottom: -9, far: 40 })
     sun.shadow.radius = 3
     sun.shadow.normalBias = 0.03
     scene.add(new HemisphereLight('#ffffff', '#e8b040', 0.5), sun, sun.target)
@@ -181,6 +202,14 @@ export class Board {
       scene.add(label)
     })
 
+    DECOR.forEach(([name, x, z, heading, size]) => {
+      const model = shadowed(this.models[name])
+      model.position.set(x, 0, z)
+      model.rotation.y = heading
+      model.scale.setScalar(size)
+      scene.add(model)
+    })
+
     const peg = new CylinderGeometry(0.06, 0.06, 0.05, 10)
     const white = lacquer('#fffdf5')
     SEA_ROUTES.flatMap((route) => route.filter((_, i) => i % 5 === 0)).forEach(([x, z]) => {
@@ -191,7 +220,7 @@ export class Board {
     })
   }
 
-  private layPiece(territory: Territory, grain: ReturnType<typeof woodGrain>, brass: MeshPhysicalMaterial): Piece {
+  private layPiece(territory: Territory, grain: ReturnType<typeof woodGrain>): Piece {
     const { outline, center, id } = territory
     const [x, z] = center
     const plate = new Mesh(
@@ -211,12 +240,11 @@ export class Board {
     rim.visible = false
 
     const wood = new MeshPhysicalMaterial({ map: grain, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.25 })
-    const pawn = new Mesh(this.pawns[0], wood)
+    const pawn = new Mesh(this.models.pawns[0], wood)
     pawn.castShadow = true
     pawn.position.set(x - 0.33, PLATE_TOP, z + 0.12)
-    const capital = new Mesh(capitalGeometry(), brass)
-    capital.castShadow = true
-    capital.position.set(x - 0.33, PLATE_TOP + PEDESTAL / 2, z + 0.12)
+    const capital = shadowed(this.models.capital)
+    capital.position.set(x - 0.33, PLATE_TOP, z + 0.12)
 
     const label = numeral()
     label.mesh.position.set(x + 0.37, PLATE_TOP + 0.012, z + 0.1)

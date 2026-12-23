@@ -64,6 +64,7 @@ export const en: Messages = {
     eliminated: 'You are eliminated, but you can watch the rest.',
     spectating: 'You are watching this game. You will play the next one.',
     paused: 'Paused',
+    noBoard: 'The 3D board cannot be shown on this device. Reload the page, or try another browser.',
     capital: {
       title: 'Choose your capital',
       hint: 'Tap one of your territories. The others only see it at the reveal.',
@@ -108,7 +109,7 @@ export const en: Messages = {
     title: 'Decrees',
     port: 'Port',
     forge: 'Forge',
-    lighthouse: 'Lighthouse',
+    lighthouse: 'Beacon',
     empty: 'Conquer at least one territory in your turn to earn a decree.',
     values: 'Three ports: 4 armies. Three forges: 6. Three lighthouses: 8. One of each: 10.',
     trade: 'Trade (+{count})',

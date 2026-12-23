@@ -1,3 +1,4 @@
+import '../monitoring/instrument.ts'
 import '@fontsource/bowlby-one'
 import '@fontsource/barlow-semi-condensed/600.css'
 import '@fontsource/barlow-semi-condensed/700.css'

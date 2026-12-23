@@ -1,13 +1,27 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { playSound } from '../audio/player.ts'
+import { useI18n } from '../i18n/language.ts'
 import { Board } from '../render/board.ts'
+import { loadModels, type Models } from '../render/models.ts'
 import type { GameView } from '../rules/types.ts'
 import { act, useGame } from '../store/gameStore.ts'
 import { highlightsOf, hold, isMyTurn, tap, useTable } from './table.ts'
 import { useFreshSignals } from './useFreshSignals.ts'
 import { usePlayers } from './usePlayers.ts'
 
+// Null when the device cannot draw in 3D.
+const openBoard = (host: HTMLElement, models: Models) => {
+  try {
+    return new Board(host, models)
+  } catch {
+    return null
+  }
+}
+
 export const BoardView = ({ view }: { view: GameView }) => {
+  const { t } = useI18n()
+  const [models, setModels] = useState<Models | null>(null)
+  const [failed, setFailed] = useState(false)
   const host = useRef<HTMLDivElement>(null)
   const board = useRef<Board | null>(null)
   const table = useTable()
@@ -15,7 +29,13 @@ export const BoardView = ({ view }: { view: GameView }) => {
   const colors = players.map((player) => player.color).join()
 
   useEffect(() => {
-    const created = new Board(host.current!)
+    loadModels().then(setModels, () => setFailed(true))
+  }, [])
+
+  useEffect(() => {
+    if (!models) return
+    const created = openBoard(host.current!, models)
+    if (!created) return setFailed(true)
     board.current = created
     created.stage.onTap = (id) => {
       const { view: shown, rolling } = useGame.getState()
@@ -37,9 +57,10 @@ export const BoardView = ({ view }: { view: GameView }) => {
       board.current = null
       created.dispose()
     }
-  }, [])
+  }, [models])
 
   useEffect(() => {
+    if (!models) return
     const colorOf = colors.split(',').map(Number)
     board.current?.update({
       colors: view.owner.map((player) => colorOf[player]),
@@ -47,7 +68,7 @@ export const BoardView = ({ view }: { view: GameView }) => {
       capitals: view.capitals,
       ...highlightsOf(view, table),
     })
-  }, [view, table, colors])
+  }, [view, table, colors, models])
 
   useFreshSignals((signal) => {
     if (signal.kind !== 'ping') return
@@ -55,5 +76,9 @@ export const BoardView = ({ view }: { view: GameView }) => {
     board.current?.ping(signal.territory, players.find((player) => player.id === signal.from)?.color ?? 2)
   })
 
-  return <div className="board" ref={host} />
+  return (
+    <div className="board" ref={host}>
+      {failed && <p>{t.game.noBoard}</p>}
+    </div>
+  )
 }

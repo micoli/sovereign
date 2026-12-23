@@ -112,7 +112,7 @@ Seul contre trois Bots normaux (part équitable : 25 %), un Bot facile gagne 11 
 - Une seule app : TypeScript, React 19, Three.js, Zustand, Vite, Biome, Vitest, Playwright, Storybook, Howler.
 - `rules` : moteur pur et déterministe, `état + action → nouvel état`, dés à Seed, sans DOM, réseau ni rendu. `bots`, `content`, `net`, `render`, `ui`, `audio` et `i18n` sont séparés.
 - Réseau calqué sur masquerader, avec `@micoli/p2p-game` 0.1.4 ou plus récent. Pas de Worker de simulation : le jeu est au tour par tour, et le tic de l'Hôte est fourni par la bibliothèque.
-- **Assets 3D** générés par un script TypeScript vers GLB (`tools/models`), comme dans masquerader, sans Blender : six pions, Capitale, dés, décors, environ 500 triangles par pion. Les plaques des Territoires sont extrudées au chargement depuis les contours de la Carte. Aperçu avec `@micoli/glb-viewer`.
+- **Assets 3D** générés par un script TypeScript vers GLB (`tools/models`), comme dans masquerader, sans Blender : six pions, Capitale, décors (voilier, phare, bouée), moins de 700 triangles par modèle. Les dés sont dessinés en CSS. Les plaques des Territoires sont extrudées au chargement depuis les contours de la Carte. Aperçu avec `@micoli/glb-viewer`.
 - FR et EN, PWA avec solo hors ligne, GitHub Pages. Sentry sans données personnelles, comme masquerader.
 - Tests : règles, Carte, parties complètes entre Bots en CI, parcours principal en 375 × 667 dans Playwright.
 
@@ -122,7 +122,7 @@ Seul contre trois Bots normaux (part équitable : 25 %), un Bot facile gagne 11 
 2. ✅ Moteur de règles, Carte et simulations entre Bots.
 3. ✅ Solo complet jouable.
 4. ✅ Multijoueur : Lobby, migration, Absents.
-5. Assets définitifs, sons synthétisés, aide et finitions.
+5. ✅ Assets définitifs, sons synthétisés, aide et finitions.
 
 ## Hors v1
 

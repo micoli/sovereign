@@ -1,10 +1,8 @@
 import {
   CanvasTexture,
   Color,
-  CylinderGeometry,
   ExtrudeGeometry,
   type ExtrudeGeometryOptions,
-  LatheGeometry,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
@@ -16,7 +14,6 @@ import {
 } from 'three'
 import { INK, SEA } from '../content/colors.ts'
 import type { Point } from '../content/geometry.ts'
-import { PAWNS } from '../content/pawns.ts'
 
 const flat = <T extends ExtrudeGeometry | PlaneGeometry>(geometry: T): T => {
   geometry.rotateX(-Math.PI / 2)
@@ -30,20 +27,6 @@ export const lacquer = (color: string) =>
   new MeshPhysicalMaterial({ color, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.4 })
 
 export const sheet = (width: number, height: number) => flat(new PlaneGeometry(width, height))
-
-export const pawnGeometry = (color: number) => {
-  const { profile, sides } = PAWNS[color]
-  const lathe = new LatheGeometry(
-    profile.map(([r, y]) => new Vector2(r, y)),
-    sides,
-  )
-  if (sides > 8) return lathe
-  const faceted = lathe.toNonIndexed()
-  faceted.computeVertexNormals()
-  return faceted
-}
-
-export const capitalGeometry = () => new CylinderGeometry(0.4, 0.45, 0.16, 8)
 
 const canvasTexture = (width: number, height: number, draw: (pen: CanvasRenderingContext2D) => void) => {
   const canvas = document.createElement('canvas')

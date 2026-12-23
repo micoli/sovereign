@@ -62,6 +62,7 @@ export const fr = {
     eliminated: 'Tu es éliminé, mais tu peux regarder la suite.',
     spectating: 'Tu regardes cette partie. Tu joueras la prochaine.',
     paused: 'En pause',
+    noBoard: 'Le plateau 3D ne s’affiche pas sur cet appareil. Recharge la page, ou essaie un autre navigateur.',
     capital: {
       title: 'Choisis ta capitale',
       hint: 'Touche un de tes territoires. Les autres ne le verront qu’à la révélation.',
