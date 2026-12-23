@@ -10,4 +10,4 @@ Il n'y a pas de serveur de jeu : l'appareil de l'Hôte applique les règles, lan
 
 ## Conséquences
 
-- L'état envoyé à un Invité ordinaire ne contient ni les Décrets adverses, ni la pioche, ni la Seed ; un choix de Capitale reste secret jusqu'à la révélation.
+- L'état envoyé à un Invité ordinaire ne contient ni les Décrets adverses ni la Seed (donc ni les prochains dés, ni les prochains Décrets) ; un choix de Capitale reste secret jusqu'à la révélation.

@@ -37,7 +37,7 @@ Les valeurs marquées ⚙ sont des points de départ, à régler par simulation 
 
 ### Décrets
 
-- Trois symboles. Combinaisons : trois identiques (4, 6 ou 8 armées selon le symbole) ou trois différents (10 armées) ⚙. Pas de joker.
+- Trois symboles (Port, Forge, Phare), tirés au sort à chaque gain. Combinaisons : trois identiques (4, 6 ou 8 armées selon le symbole) ou trois différents (10 armées) ⚙. Pas de joker.
 - Échange obligatoire à partir de 5 Décrets en main au début du Tour.
 - L'auteur d'une élimination prend les Décrets de l'éliminé ; s'il en a alors 5 ou plus, il les échange aussitôt.
 
