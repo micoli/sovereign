@@ -286,3 +286,10 @@ describe('end of turn', () => {
     expect(next.decrees[player].length).toBeLessThan(5)
   })
 })
+
+describe('forged trades', () => {
+  it.each([[['a', 'b', 'c']], [['mixed', 'mixed', 'mixed']], [['constructor', 'constructor', 'constructor']]])('refuses %j', (symbols) => {
+    const state = started()
+    expect(applyAction(state, currentPlayer(state), { type: 'trade', symbols: symbols as never })).toBeNull()
+  })
+})

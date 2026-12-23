@@ -71,11 +71,11 @@ Les valeurs marquées ⚙ sont des points de départ, à régler par simulation 
 
 ## Direction artistique
 
-- **Jouet laqué années 70**, retenu le 2026-12-23 après un prototype comparé à une variante sérigraphiée (`prototype/`, `?variant=A`).
+- **Jouet laqué années 70**, retenu le 2026-12-23 après un prototype comparé à une variante sérigraphiée (commit `d8894bf`, dossier `prototype/`).
 - **Plateau** : mer jaune unie, îles en contreplaqué, plaques émaillées à la couleur du Joueur, routes maritimes en pointillés de pions blancs, vraies ombres portées.
 - **Pions** : bois tourné, érable sur plaque foncée, noyer sur plaque claire. La Capitale est un socle en laiton sous le pion. Le nombre d'armées est imprimé à plat sur la plaque.
 - **Joueurs** : rouge, bleu, ivoire, vert, noir, rose. Le même Emblème sert au plateau et à l'interface.
-- **Sélection** : la plaque choisie se soulève, les cibles sont cerclées de blanc, le reste se ternit.
+- **Sélection** : la plaque choisie se soulève, les cibles sont cerclées de blanc (de noir sur une plaque claire), le reste se ternit.
 - **Interface** : bandeau rouge à jetons ronds, panneau blanc, gros boutons laqués. Titres en Bowlby One, texte en Barlow Semi Condensed.
 - **Bandeau de combat**, repris de la variante sérigraphiée et laqué : deux plaques émaillées dans un cadre de bois, aux couleurs de l'attaquant et du défenseur, partagées selon la probabilité de conquête (part de l'attaquant bornée entre 36 % et 68 % pour rester lisible), avec le pourcentage en très gros. Les dés tombent sur le plateau : au-dessus du bandeau sur téléphone, à côté sur grand écran.
 - Proscrits : néon violet sur fond sombre, verre dépoli, parchemin médiéval, crème et terracotta, HUD holographique.
@@ -120,7 +120,7 @@ Seul contre trois Bots normaux (part équitable : 25 %), un Bot facile gagne 11 
 
 1. ✅ Prototype jetable de direction artistique, laqué contre sérigraphie, au format SE3.
 2. ✅ Moteur de règles, Carte et simulations entre Bots.
-3. Solo complet jouable.
+3. ✅ Solo complet jouable.
 4. Multijoueur : Lobby, migration, Absents.
 5. Assets définitifs, sons synthétisés, aide et finitions.
 

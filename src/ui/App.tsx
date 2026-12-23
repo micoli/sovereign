@@ -1,0 +1,26 @@
+import { fill } from '../i18n/fill.ts'
+import { useI18n } from '../i18n/language.ts'
+import type { JoinTarget } from '../net/codes.ts'
+import { useGame } from '../store/gameStore.ts'
+import { Drawers } from './Drawers.tsx'
+import { Game } from './Game.tsx'
+import { Home } from './Home.tsx'
+import { Lobby } from './Lobby.tsx'
+import { Notice } from './Notice.tsx'
+
+export const App = ({ invitation }: { invitation: JoinTarget | null }) => {
+  const { t } = useI18n()
+  const { connection, live, view, error } = useGame()
+  if (!connection) return <Home invitation={invitation} />
+  if (error === 'full') return <Notice title={t.net.full} />
+  if (error === 'replaced') return <Notice title={t.net.replaced} />
+  if (error === 'hostLeft') return <Notice title={t.net.hostLeft} />
+  if (!live) return <Notice title={fill(t.net.connecting, { code: connection.code ?? '' })} hint={t.net.connectingHint} />
+  return (
+    <>
+      {view ? <Game view={view} /> : <Lobby live={live} />}
+      <Drawers view={view} />
+      {error === 'hostAway' && <Notice title={t.net.hostAway} hint={t.net.hostAwayHint} />}
+    </>
+  )
+}

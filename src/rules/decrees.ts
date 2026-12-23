@@ -1,7 +1,7 @@
 import { type DecreeSymbol, SYMBOLS, TRADE_VALUES } from '../content/ruleset.ts'
 
 export const tradeValue = (symbols: readonly DecreeSymbol[]): number | null => {
-  if (symbols.length !== 3) return null
+  if (symbols.length !== 3 || !symbols.every((symbol) => SYMBOLS.includes(symbol))) return null
   const kinds = new Set(symbols).size
   if (kinds === 1) return TRADE_VALUES[symbols[0]] ?? null
   return kinds === 3 ? TRADE_VALUES.mixed : null
@@ -10,7 +10,7 @@ export const tradeValue = (symbols: readonly DecreeSymbol[]): number | null => {
 const count = (hand: readonly DecreeSymbol[], symbol: DecreeSymbol) => hand.filter((held) => held === symbol).length
 
 export const holds = (hand: readonly DecreeSymbol[], symbols: readonly DecreeSymbol[]) =>
-  SYMBOLS.every((symbol) => count(symbols, symbol) <= count(hand, symbol))
+  symbols.every((symbol) => SYMBOLS.includes(symbol) && count(symbols, symbol) <= count(hand, symbol))
 
 export const withoutDecrees = (hand: readonly DecreeSymbol[], symbols: readonly DecreeSymbol[]) => {
   const left = [...hand]
