@@ -17,18 +17,11 @@ const attempt = <T>(run: () => T): T | null => {
 export const readLocal = (key: string) => attempt(() => localStorage.getItem(PREFIX + key))
 export const writeLocal = (key: string, value: string) => attempt(() => localStorage.setItem(PREFIX + key, value))
 
-const readTab = (key: string) => attempt(() => sessionStorage.getItem(PREFIX + key))
-const writeTab = (key: string, value: string) => attempt(() => sessionStorage.setItem(PREFIX + key, value))
+export const readTab = (key: string) => attempt(() => sessionStorage.getItem(PREFIX + key))
+export const writeTab = (key: string, value: string) => attempt(() => sessionStorage.setItem(PREFIX + key, value))
 
 export const loadName = () => readLocal('name') ?? ''
 export const saveName = (name: string) => writeLocal('name', name)
-
-// The token lives in the tab and survives a reload, so two tabs of one browser are two players.
-export const tokenFor = (code: string, preferred: string | null = null) => {
-  const token = preferred ?? readTab(`token.${code}`) ?? crypto.randomUUID()
-  writeTab(`token.${code}`, token)
-  return token
-}
 
 export interface ActiveGame {
   code: string

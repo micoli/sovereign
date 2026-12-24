@@ -4,10 +4,17 @@ import { useI18n } from '../i18n/language.ts'
 import { inviteLink, resumeLink } from '../net/codes.ts'
 import { Key } from './Key.tsx'
 
-export const Invite = ({ code, token }: { code: string; token: string }) => {
+interface InviteProps {
+  code: string
+  // Null for the host, whose seat cannot move while they run the game.
+  token: string | null
+}
+
+export const Invite = ({ code, token }: InviteProps) => {
   const { t } = useI18n()
-  const [personal, setPersonal] = useState(false)
+  const [wanted, setWanted] = useState(false)
   const [copied, setCopied] = useState(false)
+  const personal = wanted && token !== null
   const link = personal ? resumeLink(code, token) : inviteLink(code)
   const copy = async () => {
     await navigator.clipboard.writeText(link)
@@ -21,16 +28,18 @@ export const Invite = ({ code, token }: { code: string; token: string }) => {
       <Key tone="red" onClick={() => void copy()}>
         {copied ? t.invite.copied : t.invite.copy}
       </Key>
-      <button
-        type="button"
-        className="link"
-        onClick={() => {
-          setPersonal(!personal)
-          setCopied(false)
-        }}
-      >
-        {personal ? t.invite.title : t.invite.resume}
-      </button>
+      {token !== null && (
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            setWanted(!personal)
+            setCopied(false)
+          }}
+        >
+          {personal ? t.invite.title : t.invite.resume}
+        </button>
+      )}
     </div>
   )
 }

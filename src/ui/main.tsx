@@ -8,6 +8,7 @@ import { initAudio } from '../audio/player.ts'
 import { LanguageProvider } from '../i18n/LanguageProvider.tsx'
 import { type JoinTarget, parseJoin } from '../net/codes.ts'
 import { findResumable, joinGame } from '../net/connect.ts'
+import { adoptLastSeat } from '../net/seat.ts'
 import { loadActive, loadName } from '../net/storage.ts'
 import { watchVersions } from '../pwa/update.ts'
 import { connect, resume } from '../store/gameStore.ts'
@@ -37,7 +38,7 @@ const fonts = Promise.all([
   document.fonts.load('40px "Bowlby One"', '0123456789'),
   document.fonts.load('700 40px "Barlow Semi Condensed"', 'abc'),
 ]).catch(() => {})
-void Promise.all([fonts, invitation ? null : comeBack()]).then(() => {
+void Promise.all([fonts, adoptLastSeat().then(() => (invitation ? undefined : comeBack()))]).then(() => {
   createRoot(document.getElementById('root')!).render(
     <LanguageProvider>
       <App invitation={invitation} />

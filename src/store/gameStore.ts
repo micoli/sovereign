@@ -10,6 +10,8 @@ export type AssaultEvent = Extract<LoggedEvent, { type: 'assault' }>
 
 const ROLL_MS = 650
 const TOTAL_ROLL_MS = 1200
+// Until then, an assault without an answer from the host is not sent again.
+const ANSWER_MS = 1500
 
 interface GameStore {
   connection: Connection | null
@@ -77,10 +79,22 @@ export const leave = () => {
   unsubscribe()
   clearTimeout(settling)
   settling = undefined
+  asked = { eventId: -1, at: Number.NEGATIVE_INFINITY }
   forgetActive()
   void connection?.session.leave()
   useGame.setState(INITIAL)
 }
 
 export const act = (action: MatchAction) => useGame.getState().connection?.session.act(action)
-export const play = (action: GameAction) => act({ kind: 'game', action })
+
+let asked = { eventId: -1, at: Number.NEGATIVE_INFINITY }
+
+export const play = (action: GameAction) => {
+  if (action.type === 'assault') {
+    const eventId = useGame.getState().live?.view?.eventId ?? -1
+    const now = performance.now()
+    if (asked.eventId === eventId && now - asked.at < ANSWER_MS) return
+    asked = { eventId, at: now }
+  }
+  act({ kind: 'game', action })
+}

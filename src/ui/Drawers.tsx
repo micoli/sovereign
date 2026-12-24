@@ -14,6 +14,7 @@ export const Drawers = ({ view }: { view: GameView | null }) => {
   const { t } = useI18n()
   const { drawer } = useDrawer()
   const connection = useGame((state) => state.connection)
+  const hosting = useGame((state) => state.connection?.session.controls !== undefined)
   const close = () => openDrawer(null)
   if (drawer === null) return null
   if (drawer === 'menu') {
@@ -41,7 +42,7 @@ export const Drawers = ({ view }: { view: GameView | null }) => {
     if (!connection?.code) return null
     return (
       <Sheet title={t.invite.title} onClose={close}>
-        <Invite code={connection.code} token={connection.token} />
+        <Invite code={connection.code} token={hosting ? null : connection.token} />
       </Sheet>
     )
   }

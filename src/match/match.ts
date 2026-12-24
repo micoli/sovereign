@@ -96,6 +96,7 @@ export class Match implements HostGame<GameProtocol> {
       awayFor: 0,
       idleTurns: 0,
     })
+    this.resumeTogether()
     this.touch()
     return true
   }
@@ -123,6 +124,7 @@ export class Match implements HostGame<GameProtocol> {
     seat.connected = true
     seat.awayFor = 0
     seat.idleTurns = 0
+    this.resumeTogether()
     this.touch()
   }
 
@@ -166,7 +168,8 @@ export class Match implements HostGame<GameProtocol> {
       return
     }
     if (action.kind === 'ping') {
-      if (this.state.game?.owner[action.territory] !== undefined) this.signal({ kind: 'ping', territory: action.territory }, id)
+      if (Number.isInteger(action.territory) && this.state.game?.owner[action.territory] !== undefined)
+        this.signal({ kind: 'ping', territory: action.territory }, id)
       return
     }
     if (this.state.game) return
@@ -295,8 +298,9 @@ export class Match implements HostGame<GameProtocol> {
   }
 
   private seatSpectators() {
-    this.state.seats.forEach((seat) => {
-      seat.color ??= this.freeColor()
+    const spectators = this.state.seats.filter((seat) => seat.color === null)
+    spectators.forEach((seat) => {
+      seat.color = this.freeColor() ?? (seat.connected ? this.takeBotPlace() : null)
     })
   }
 
@@ -311,10 +315,17 @@ export class Match implements HostGame<GameProtocol> {
     this.touch()
   }
 
+  private get alone() {
+    return this.state.seats.filter((seat) => !seat.bot && seat.connected).length <= 1
+  }
+
+  private resumeTogether() {
+    if (!this.alone) this.state.paused = false
+  }
+
   // Only someone playing alone may stop the clock.
   private setPaused(paused: boolean) {
-    const humans = this.state.seats.filter((seat) => !seat.bot && seat.connected)
-    if (!this.state.game || (paused && humans.length > 1)) return
+    if (!this.state.game || (paused && !this.alone)) return
     this.state.paused = paused
     this.touch()
   }
@@ -357,9 +368,11 @@ export class Match implements HostGame<GameProtocol> {
       seat.awayFor += seconds
       if (seat.awayFor >= AWAY_SECONDS) this.touch()
     })
-    if (this.state.game || !this.state.seats.some((seat) => seat.awayFor >= AWAY_SECONDS)) return
-    this.state.seats = this.state.seats.filter((seat) => seat.awayFor < AWAY_SECONDS)
-    this.seatSpectators()
+    // Those who play keep their seat until the end of the game.
+    const kept = this.state.seats.filter((seat) => seat.awayFor < AWAY_SECONDS || this.state.players.includes(seat.id))
+    if (kept.length === this.state.seats.length) return
+    this.state.seats = kept
+    if (!this.state.game) this.seatSpectators()
   }
 
   private profileOf(player: number) {
