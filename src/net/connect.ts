@@ -1,8 +1,10 @@
 import { createTrysteroTransport, LocalHub, loadSavedGame, type Persist, type SavedGame, type Transport } from '@micoli/p2p-game'
 import type { GameProtocol } from '../match/protocol.ts'
 import { generateCode } from './codes.ts'
+import { aheadOfSuccessor, behindSuccessor } from './epoch.ts'
 import { GameSession } from './gameSession.ts'
-import { lastHosted, rememberActive, rememberHosted, savedGames, tokenFor } from './storage.ts'
+import { rememberSeat, tokenFor } from './seat.ts'
+import { forgetActive, lastHosted, rememberActive, rememberHosted, savedGames } from './storage.ts'
 
 const APP_ID = 'micoli-sovereign'
 export const SOLO = 'solo'
@@ -19,31 +21,51 @@ export interface Connection {
 }
 
 // Only a game in progress is worth coming back to.
-const keeping =
-  (code: string): Persist<GameProtocol> =>
-  (replica, selfId) => {
+export const keeping = (code: string): Persist<GameProtocol> => {
+  let kept = false
+  return (replica, selfId) => {
     const { game } = replica.game
-    if (!game) return
+    if (!game) {
+      // Back in the lobby: the game given up must not return. One saved before this session is left alone.
+      if (kept) void savedGames.clear(code)
+      kept = false
+      return
+    }
+    kept = true
     // A guest promoted to host comes back as one.
     rememberActive({ code, hosting: true })
     if (code !== SOLO) rememberHosted(code)
     if (game.phase === 'ended') return void savedGames.clear(code)
     void savedGames.save(code, { replica, selfId, savedAt: Date.now() })
   }
+}
+
+// A host replaced by its successor becomes a guest, whose own copy of the game is outdated.
+export const watchDemotion = (code: string, session: Pick<GameSession, 'hosting' | 'subscribe'>) => {
+  let { hosting } = session
+  session.subscribe(() => {
+    if (session.hosting === hosting) return
+    hosting = session.hosting
+    if (hosting) return
+    rememberActive({ code, hosting: false })
+    void savedGames.clear(code)
+  })
+}
 
 const transportFor = (code: string): Transport<GameProtocol> =>
   code === SOLO ? new LocalHub<GameProtocol>().connect(SOLO) : createTrysteroTransport<GameProtocol>(APP_ID, code)
 
-const connectionTo = (code: string, token: string, session: GameSession): Connection => ({
-  session,
-  code: code === SOLO ? null : code,
-  token,
-})
+const connectionTo = (code: string, token: string, session: GameSession): Connection => {
+  if (code === SOLO) return { session, code: null, token }
+  rememberSeat({ code, token })
+  watchDemotion(code, session)
+  return { session, code, token }
+}
 
 const hostOn = (code: string, name: string) => {
   const token = tokenFor(code)
-  if (code !== SOLO) rememberHosted(code)
-  rememberActive({ code, hosting: true })
+  // Nothing to come back to until the game starts.
+  forgetActive()
   return connectionTo(code, token, GameSession.host(transportFor(code), { name, token }, keeping(code)))
 }
 
@@ -83,9 +105,7 @@ export const resumeGame = (game: Resumable, connectTo: (connection: Connection) 
   const { code, saved } = game
   if (code === SOLO) return connectTo(resumeAsHost(game))
   if (Date.now() - saved.savedAt < FRESH_MS) {
-    // One epoch ahead of a guest that would be taking over right now.
-    const replica = { ...saved.replica, epoch: saved.replica.epoch + 1 }
-    return connectTo(resumeAsHost({ code, saved: { ...saved, replica } }))
+    return connectTo(resumeAsHost({ code, saved: aheadOfSuccessor(saved) }))
   }
   const seat = seatIn(saved)
   const probe = joinGame(code, seat?.[1].name ?? '', seat?.[0])
@@ -94,7 +114,8 @@ export const resumeGame = (game: Resumable, connectTo: (connection: Connection) 
     unsubscribe()
     if (!isWanted(probe)) return
     await probe.session.leave()
-    connectTo(resumeAsHost(game))
+    // The probe may have been too slow to find the successor, who then has to win.
+    connectTo(resumeAsHost({ code, saved: behindSuccessor(saved) }))
   }, PROBE_MS)
   const unsubscribe = probe.session.subscribe(({ snapshot }) => {
     if (!snapshot) return

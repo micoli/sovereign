@@ -2,6 +2,7 @@ import { HOST_GRACE_MS, LocalHub, type SavedGame, type SessionState } from '@mic
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GameProtocol } from '../match/protocol.ts'
 import type { Snapshot } from '../match/types.ts'
+import { behindSuccessor } from './epoch.ts'
 import { GameSession } from './gameSession.ts'
 
 const TICK_MS = 100
@@ -113,6 +114,35 @@ describe('game sessions', () => {
     expect(host.session.hosting).toBe(false)
     expect(host.state.current.snapshot).toMatchObject({ selfId: 'host' })
     expect(heir.state.current.snapshot!.seats.every((seat) => seat.connected)).toBe(true)
+  })
+
+  it('leave the game to the successor when the first host resumes without having found it', async () => {
+    const { hub, host, ann, bob } = await table()
+    await settle(20)
+    const kept = host.saved.current!
+    hub.disconnect('h')
+    await settle()
+    await vi.advanceTimersByTimeAsync(HOST_GRACE_MS)
+    await settle(40)
+    const heir = ann.session.hosting ? ann : bob
+    const back = sit(hub, 'h2', 'Host', behindSuccessor(kept))
+    await settle(40)
+    expect(back.session.hosting).toBe(false)
+    expect(heir.session.hosting).toBe(true)
+    expect(back.state.current.snapshot).toMatchObject({ selfId: 'host' })
+  })
+
+  it('go on with a host back late when nobody took over', async () => {
+    const { hub, host, bob } = await table()
+    await settle(20)
+    const kept = host.saved.current!
+    hub.disconnect('h')
+    hub.disconnect('a')
+    await settle()
+    const back = sit(hub, 'h2', 'Host', behindSuccessor(kept))
+    await settle(40)
+    expect(back.session.hosting).toBe(true)
+    expect(bob.state.current.error).toBeNull()
   })
 
   it('resume from the save of the host', async () => {

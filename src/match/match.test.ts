@@ -203,6 +203,46 @@ describe('game', () => {
     match.controls.backToLobby()
     expect(match.snapshotFor('bob').seats[2].color).toBe(2)
   })
+
+  it('gives the place of a bot to a spectator for the next game', () => {
+    const match = lobby()
+    for (let i = 0; i < 5; i++) match.controls.addBot('normal')
+    match.controls.start()
+    match.add('bob', 'Bob')
+    match.controls.backToLobby()
+    const { seats } = match.snapshotFor('bob')
+    expect(seats).toHaveLength(6)
+    expect(seats.find((seat) => seat.id === 'bob')!.color).not.toBeNull()
+  })
+
+  it.each(['add', 'reconnect'] as const)('ends the pause when somebody comes: %s', (arrival) => {
+    const match = duel()
+    match.disconnect('ann')
+    match.controls.pause(true)
+    expect(match.snapshotFor('host').paused).toBe(true)
+    if (arrival === 'add') match.add('bob', 'Bob')
+    else match.reconnect('ann')
+    expect(match.snapshotFor('host').paused).toBe(false)
+  })
+
+  it('stays paused when the only human comes back', () => {
+    const match = lobby()
+    match.controls.addBot('normal')
+    match.controls.start()
+    match.controls.pause(true)
+    match.reconnect('host')
+    expect(match.snapshotFor('host').paused).toBe(true)
+  })
+
+  it('forgets the spectators who left, but not the players', () => {
+    const match = duel()
+    match.add('bob', 'Bob')
+    match.disconnect('bob')
+    match.disconnect('ann')
+    run(match, 16)
+    expect(match.has('bob')).toBe(false)
+    expect(match.has('ann')).toBe(true)
+  })
 })
 
 describe('talk', () => {
@@ -217,5 +257,15 @@ describe('talk', () => {
     const { chat, signals } = match.snapshotFor('host')
     expect(chat.map((line) => line.text)).toEqual(['hello'])
     expect(signals).toHaveLength(1)
+  })
+
+  it('refuses a ping outside the map', () => {
+    const match = lobby()
+    match.controls.addBot('normal')
+    match.controls.start()
+    for (const territory of ['length', '3', -1, 30, 1.5, null]) match.act('host', { kind: 'ping', territory } as never)
+    expect(match.snapshotFor('host').signals).toEqual([])
+    match.act('host', { kind: 'ping', territory: 3 })
+    expect(match.snapshotFor('host').signals).toHaveLength(1)
   })
 })

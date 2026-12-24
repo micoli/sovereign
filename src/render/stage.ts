@@ -60,8 +60,15 @@ export class Stage {
 
   // Shows these territories closely on a phone, or the whole board.
   frame(ids: readonly number[] | null) {
-    this.focus = ids
     this.wake()
+    // The same frame again must not undo what the player zoomed or moved.
+    if (ids?.join() === this.focus?.join()) return
+    this.focus = ids
+    this.aim()
+  }
+
+  private aim() {
+    const ids = this.focus
     if (!ids?.length || this.host.clientWidth > WIDE) {
       this.goal = { ...this.home }
       return
@@ -127,7 +134,8 @@ export class Stage {
     this.camera.aspect = width / height
     this.camera.updateProjectionMatrix()
     this.home = this.fit(this.map.bounds)
-    this.frame(this.focus)
+    this.aim()
+    this.wake()
     this.view = { ...this.goal }
   }
 
