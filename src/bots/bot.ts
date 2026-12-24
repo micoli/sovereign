@@ -1,4 +1,4 @@
-import { REGIONS, TERRITORIES } from '../content/archipelago.ts'
+import { mapOf } from '../content/maps/index.ts'
 import { CAPITAL_POINTS, CAPITALS_TO_DOMINATE, FORCED_TRADE_HAND } from '../content/ruleset.ts'
 import { bestTrade } from '../rules/decrees.ts'
 import { conquestChance } from '../rules/odds.ts'
@@ -23,8 +23,7 @@ interface Plan {
   worth: number
 }
 
-const threatOn = ({ view }: Mind, id: number) =>
-  targetsOf(view.owner, id).reduce((sum, other) => sum + Math.max(0, view.armies[other] - 1), 0)
+const threatOn = ({ view }: Mind, id: number) => targetsOf(view, id).reduce((sum, other) => sum + Math.max(0, view.armies[other] - 1), 0)
 
 const anyOf = <T>({ random }: Mind, items: readonly T[]): T => items[Math.floor(random() * items.length)]
 
@@ -44,7 +43,8 @@ const highest = <T>(items: readonly T[], score: (item: T) => number): T | null =
 const worthOf = (mind: Mind, to: number) => {
   const { view, self, tuning } = mind
   const holder = view.owner[to]
-  const region = REGIONS[TERRITORIES[to].region]
+  const { regions, territories } = mapOf(view)
+  const region = regions[territories[to].region]
   const others = region.territories.filter((id) => id !== to)
   const mine = others.filter((id) => view.owner[id] === self).length
   let worth = 1 + 0.35 * mine
@@ -66,7 +66,7 @@ const planAssault = (mind: Mind, extra: number, boldness: number): Plan | null =
   const plans = territoriesOf(view, self).flatMap((from) => {
     const armies = view.armies[from] + extra
     if (armies < 2) return []
-    return targetsOf(view.owner, from).flatMap((to): Plan[] => {
+    return targetsOf(view, from).flatMap((to): Plan[] => {
       const chance = conquestChance(armies, view.armies[to])
       if (chance < boldness) return []
       return [{ from, to, worth: worthOf(mind, to) * chance - mind.tuning.thrift * view.armies[to] }]
@@ -78,8 +78,8 @@ const planAssault = (mind: Mind, extra: number, boldness: number): Plan | null =
 const chooseCapital = (mind: Mind): GameAction => {
   const { view, self } = mind
   const safest = highest(territoriesOf(view, self), (id) => {
-    const friends = TERRITORIES[id].neighbors.filter((other) => view.owner[other] === self).length
-    return friends * 2 - targetsOf(view.owner, id).length + view.armies[id] * 0.3 + mind.random() * 2 * mind.tuning.noise
+    const friends = mapOf(view).territories[id].neighbors.filter((other) => view.owner[other] === self).length
+    return friends * 2 - targetsOf(view, id).length + view.armies[id] * 0.3 + mind.random() * 2 * mind.tuning.noise
   })
   return { type: 'capital', territory: safest! }
 }
@@ -96,7 +96,7 @@ const placeReinforcements = (mind: Mind): GameAction => {
   const own = view.capitals[self]
   if (own !== null && view.owner[own] === self && threatOn(mind, own) > view.armies[own])
     place(own, Math.min(left, Math.round(view.reserve * tuning.guard)))
-  const borders = territoriesOf(view, self).filter((id) => targetsOf(view.owner, id).length > 0)
+  const borders = territoriesOf(view, self).filter((id) => targetsOf(view, id).length > 0)
   if (tuning.careless) {
     while (left > 0) place(anyOf(mind, borders), 1)
     return { type: 'reinforce', placements }
@@ -109,9 +109,9 @@ const placeReinforcements = (mind: Mind): GameAction => {
 
 const moveIn = ({ view, self, tuning }: Mind): GameAction => {
   const { from, to, min, max } = view.advance!
-  const exposed = targetsOf(view.owner, from).length > 0
+  const exposed = targetsOf(view, from).length > 0
   if (!exposed) return { type: 'advance', count: max }
-  if (targetsOf(view.owner, to).length === 0) return { type: 'advance', count: min }
+  if (targetsOf(view, to).length === 0) return { type: 'advance', count: min }
   const share = view.capitals[self] === from ? 0.5 : tuning.follow
   return { type: 'advance', count: Math.max(min, Math.round(max * share)) }
 }
@@ -119,10 +119,10 @@ const moveIn = ({ view, self, tuning }: Mind): GameAction => {
 const finishTurn = (mind: Mind): GameAction => {
   const { view, self, tuning } = mind
   if (tuning.careless) return { type: 'end' }
-  const inland = territoriesOf(view, self).filter((id) => view.armies[id] > 1 && targetsOf(view.owner, id).length === 0)
+  const inland = territoriesOf(view, self).filter((id) => view.armies[id] > 1 && targetsOf(view, id).length === 0)
   const from = highest(inland, (id) => view.armies[id])
   if (from === null) return { type: 'end' }
-  const borders = reachable(view.owner, from).filter((id) => targetsOf(view.owner, id).length > 0)
+  const borders = reachable(view, from).filter((id) => targetsOf(view, id).length > 0)
   const to = highest(borders, (id) => threatOn(mind, id) - view.armies[id] + (view.capitals[self] === id ? 3 : 0))
   if (to === null) return { type: 'end' }
   return { type: 'transfer', from, to, count: view.armies[from] - 1 }

@@ -1,8 +1,11 @@
 import type { Difficulty, Temper } from '../bots/profile.ts'
+import type { MapId } from '../content/maps/types.ts'
 import type { GameAction, GameState, GameView } from '../rules/types.ts'
 import type { Emote } from './constants.ts'
 
 export interface Settings {
+  // Missing from the lobbies saved before there was a choice.
+  map?: MapId
   // Null follows the number of players.
   maxRounds: number | null
   // Null plays without a clock.

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { playSound } from '../audio/player.ts'
+import type { GameMap } from '../content/maps/types.ts'
 import { useI18n } from '../i18n/language.ts'
 import { Board } from '../render/board.ts'
 import { loadModels, type Models } from '../render/models.ts'
@@ -7,12 +8,13 @@ import type { GameView } from '../rules/types.ts'
 import { act, useGame } from '../store/gameStore.ts'
 import { highlightsOf, hold, isMyTurn, tap, useTable } from './table.ts'
 import { useFreshSignals } from './useFreshSignals.ts'
+import { useMap } from './useMap.ts'
 import { usePlayers } from './usePlayers.ts'
 
 // Null when the device cannot draw in 3D.
-const openBoard = (host: HTMLElement, models: Models) => {
+const openBoard = (host: HTMLElement, models: Models, map: GameMap) => {
   try {
-    return new Board(host, models)
+    return new Board(host, models, map)
   } catch {
     return null
   }
@@ -24,6 +26,7 @@ export const BoardView = ({ view }: { view: GameView }) => {
   const [failed, setFailed] = useState(false)
   const host = useRef<HTMLDivElement>(null)
   const board = useRef<Board | null>(null)
+  const map = useMap()
   const table = useTable()
   const players = usePlayers()
   const colors = players.map((player) => player.color).join()
@@ -34,7 +37,7 @@ export const BoardView = ({ view }: { view: GameView }) => {
 
   useEffect(() => {
     if (!models) return
-    const created = openBoard(host.current!, models)
+    const created = openBoard(host.current!, models, map)
     if (!created) return setFailed(true)
     board.current = created
     created.stage.onTap = (id) => {
@@ -57,7 +60,7 @@ export const BoardView = ({ view }: { view: GameView }) => {
       board.current = null
       created.dispose()
     }
-  }, [models])
+  }, [models, map])
 
   useEffect(() => {
     if (!models) return
@@ -68,7 +71,7 @@ export const BoardView = ({ view }: { view: GameView }) => {
       capitals: view.capitals,
       ...highlightsOf(view, table),
     })
-  }, [view, table, colors, models])
+  }, [view, table, colors, models, map])
 
   useFreshSignals((signal) => {
     if (signal.kind !== 'ping') return

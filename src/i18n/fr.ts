@@ -32,6 +32,7 @@ export const fr = {
     needPlayers: 'Il faut au moins deux joueurs, tous prêts.',
     invite: 'Inviter',
     leave: 'Quitter',
+    map: 'Carte',
     turnSeconds: 'Temps par tour',
     noClock: 'Sans limite',
     seconds: '{count} s',
@@ -39,6 +40,7 @@ export const fr = {
     autoRounds: 'Auto',
     botSpeed: 'Bots rapides',
   },
+  maps: { archipelago: 'Archipel', europe: 'Europe', world: 'Monde', crown: 'Couronne' },
   difficulty: { easy: 'Facile', normal: 'Normal', hard: 'Difficile' },
   temper: { expansive: 'expansif', careful: 'prudent', vengeful: 'rancunier' },
   invite: {
@@ -117,6 +119,8 @@ export const fr = {
   scores: {
     title: 'Score',
     rule: '1 point par territoire, le bonus de chaque région tenue, 3 points par capitale.',
+    curve: 'Territoires et prises',
+    curveHint: 'Un point par prise, un trait vertical par manche.',
     regions: 'Régions',
     held: '{count}/{total}',
     capitals: { one: '{count} capitale', other: '{count} capitales' },

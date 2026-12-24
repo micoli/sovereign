@@ -1,3 +1,4 @@
+import type { MapId } from '../content/maps/types.ts'
 import { applyAction, currentPlayer } from '../rules/engine.ts'
 import { random } from '../rules/random.ts'
 import { createGame } from '../rules/setup.ts'
@@ -9,10 +10,15 @@ import type { BotProfile } from './profile.ts'
 const MAX_STEPS = 20_000
 
 // Plays a whole game between bots, as fast as possible.
-export const simulate = (seed: number, profiles: readonly BotProfile[], watch: (state: GameState) => void = () => {}): GameState => {
+export const simulate = (
+  seed: number,
+  profiles: readonly BotProfile[],
+  watch: (state: GameState) => void = () => {},
+  map?: MapId,
+): GameState => {
   const dice = { rng: seed ^ 0x5eed }
   const next = () => random(dice)
-  let state = createGame(seed, profiles.length)
+  let state = createGame(seed, profiles.length, undefined, map)
   let launched = 0
   let turn = ''
   for (let step = 0; state.phase !== 'ended'; step++) {

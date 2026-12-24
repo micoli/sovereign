@@ -1,4 +1,5 @@
-import { TERRITORIES } from '../content/archipelago.ts'
+import { mapOf } from '../content/maps/index.ts'
+import type { MapId } from '../content/maps/types.ts'
 import { COMPENSATION, MAX_PLAYERS, MIN_PLAYERS, ROUNDS, STARTING_ARMIES } from '../content/ruleset.ts'
 import { pick, shuffle } from './random.ts'
 import { territoriesOf } from './standing.ts'
@@ -9,13 +10,15 @@ export const scatter = (state: GameState, player: number, armies: number) => {
   for (let i = 0; i < armies; i++) state.armies[pick(state, held)]++
 }
 
-export const createGame = (seed: number, players: number, maxRounds = ROUNDS[players]): GameState => {
+export const createGame = (seed: number, players: number, maxRounds = ROUNDS[players], map: MapId = 'archipelago'): GameState => {
   if (players < MIN_PLAYERS || players > MAX_PLAYERS) throw new RangeError(`unsupported number of players: ${players}`)
+  const { territories } = mapOf({ map })
   const state: GameState = {
     rng: seed >>> 0,
+    map,
     phase: 'capitals',
     owner: [],
-    armies: TERRITORIES.map(() => 1),
+    armies: territories.map(() => 1),
     capitals: Array.from({ length: players }, () => null),
     alive: Array.from({ length: players }, () => true),
     decrees: Array.from({ length: players }, () => []),
@@ -29,6 +32,7 @@ export const createGame = (seed: number, players: number, maxRounds = ROUNDS[pla
     conquered: false,
     interrupted: false,
     scores: [],
+    captures: [],
     ending: null,
     winners: [],
     events: [],
@@ -42,7 +46,7 @@ export const createGame = (seed: number, players: number, maxRounds = ROUNDS[pla
   const lastFirst = [...state.order].reverse()
   shuffle(
     state,
-    TERRITORIES.map((territory) => territory.id),
+    territories.map((territory) => territory.id),
   ).forEach((id, i) => {
     state.owner[id] = lastFirst[i % players]
   })

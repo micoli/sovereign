@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MAP_IDS } from '../content/maps/index.ts'
 import type { GameState } from '../rules/types.ts'
 import { type BotProfile, DIFFICULTIES, TEMPERS } from './profile.ts'
 import { simulate } from './simulate.ts'
@@ -25,6 +26,14 @@ describe('bots', () => {
       }
     },
   )
+
+  it.each(MAP_IDS)('play whole legal games on every map: %s', (map) => {
+    for (let seed = 0; seed < 5; seed++) {
+      const state = simulate(seed, [profile(0), profile(1), profile(2), profile(3)], checkBoard, map)
+      expect(state.map).toBe(map)
+      expect(state.winners.length).toBeGreaterThan(0)
+    }
+  })
 
   it('replay the same game from the same seed', () => {
     const profiles = [profile(0), profile(1), profile(2)]

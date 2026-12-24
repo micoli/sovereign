@@ -3,6 +3,7 @@ import { useI18n } from '../i18n/language.ts'
 import type { GameView, LoggedEvent } from '../rules/types.ts'
 import { useGame } from '../store/gameStore.ts'
 import { announce } from './describe.ts'
+import { useMap } from './useMap.ts'
 import { usePlayers } from './usePlayers.ts'
 
 interface Line {
@@ -17,6 +18,7 @@ const LONG_MS = 3600
 // Announces the turning points of the game, one after the other.
 export const Banner = ({ view }: { view: GameView }) => {
   const { t } = useI18n()
+  const map = useMap()
   const players = usePlayers()
   const news = useGame((state) => state.news)
   const [lines, setLines] = useState<Line[]>([])
@@ -25,7 +27,7 @@ export const Banner = ({ view }: { view: GameView }) => {
   if (news !== seen) {
     setSeen(news)
     const fresh = news.flatMap((event) => {
-      const text = announce(t, players, view, event)
+      const text = announce(t, map, players, view, event)
       return text ? [{ id: event.id, text, long: event.type !== 'turn' && event.type !== 'reveal' }] : []
     })
     if (fresh.length > 0) setLines((queued) => [...queued, ...fresh].slice(-3))

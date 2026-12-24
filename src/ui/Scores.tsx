@@ -1,11 +1,13 @@
-import { REGIONS } from '../content/archipelago.ts'
 import { CAPITALS_TO_DOMINATE } from '../content/ruleset.ts'
 import { fill } from '../i18n/fill.ts'
 import { useI18n } from '../i18n/language.ts'
 import { standingOf } from '../rules/standing.ts'
 import type { GameView } from '../rules/types.ts'
+import { Curve } from './Curve.tsx'
 import { Emblem } from './Emblem.tsx'
 import { enamel } from './enamel.ts'
+import { territoryRows } from './territoryRows.ts'
+import { useMap } from './useMap.ts'
 import { type PlayerInfo, usePlayers } from './usePlayers.ts'
 
 const leaderOf = (view: GameView, territories: readonly number[], players: readonly PlayerInfo[]) => {
@@ -16,6 +18,7 @@ const leaderOf = (view: GameView, territories: readonly number[], players: reado
 export const Scores = ({ view }: { view: GameView }) => {
   const { t } = useI18n()
   const players = usePlayers()
+  const { regions } = useMap()
   const ranked = players
     .map((player) => ({ player, standing: standingOf(view, player.index) }))
     .sort((a, b) => b.standing.score - a.standing.score)
@@ -42,9 +45,16 @@ export const Scores = ({ view }: { view: GameView }) => {
           </li>
         ))}
       </ol>
+      {view.captures && view.captures.length > 0 && (
+        <>
+          <h3>{t.scores.curve}</h3>
+          <Curve stepped rows={territoryRows(view)} players={players} label={t.scores.curve} />
+          <p className="rule">{t.scores.curveHint}</p>
+        </>
+      )}
       <h3>{t.scores.regions}</h3>
       <ul className="regions">
-        {REGIONS.map((region) => {
+        {regions.map((region) => {
           const { player, count } = leaderOf(view, region.territories, players)
           const total = region.territories.length
           return (

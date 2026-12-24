@@ -6,7 +6,9 @@ import type { Snapshot } from '../match/types.ts'
 import { act, leave, useGame } from '../store/gameStore.ts'
 import { Choice } from './Choice.tsx'
 import { ColorPicker } from './ColorPicker.tsx'
+import { FastBots } from './FastBots.tsx'
 import { Key } from './Key.tsx'
+import { MapPicker } from './MapPicker.tsx'
 import { SeatRow } from './SeatRow.tsx'
 import { openDrawer } from './table.ts'
 
@@ -50,6 +52,7 @@ export const Lobby = ({ live }: { live: Snapshot }) => {
           </p>
         )}
         {self?.color != null && <ColorPicker seats={seats} own={self.color} />}
+        <MapPicker value={settings.map ?? 'archipelago'} onChange={controls && ((map) => controls.configure({ map }))} />
         <div className="settings">
           <Choice
             label={t.lobby.turnSeconds}
@@ -68,15 +71,7 @@ export const Lobby = ({ live }: { live: Snapshot }) => {
             options={MAX_ROUNDS.map((value) => ({ value, text: value === null ? t.lobby.autoRounds : String(value) }))}
             onChange={(maxRounds) => controls?.configure({ maxRounds })}
           />
-          <label className="choice">
-            <span>{t.lobby.botSpeed}</span>
-            <input
-              type="checkbox"
-              checked={settings.fastBots}
-              disabled={!controls}
-              onChange={(event) => controls?.configure({ fastBots: event.target.checked })}
-            />
-          </label>
+          <FastBots />
         </div>
       </section>
       <footer>

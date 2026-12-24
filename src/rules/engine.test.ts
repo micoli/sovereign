@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { TERRITORIES } from '../content/archipelago.ts'
+import { mapOf } from '../content/maps/index.ts'
 import type { DecreeSymbol } from '../content/ruleset.ts'
 import { applyAction, currentPlayer, drawCapitals, expireTurn } from './engine.ts'
 import { createGame } from './setup.ts'
 import { reachable, reinforcementsFor, targetsOf, territoriesOf } from './standing.ts'
 import type { GameState } from './types.ts'
 import { viewFor } from './view.ts'
+
+const TERRITORIES = mapOf({}).territories
 
 const started = (players = 3, seed = 7) => drawCapitals(createGame(seed, players))
 
@@ -232,11 +234,11 @@ describe('end of turn', () => {
   it('allows one transfer, along a chain of own territories', () => {
     const state = placeAll(started())
     const player = currentPlayer(state)
-    const from = territoriesOf(state, player).find((id) => reachable(state.owner, id).length > 0)!
-    const to = reachable(state.owner, from)[0]
+    const from = territoriesOf(state, player).find((id) => reachable(state, id).length > 0)!
+    const to = reachable(state, from)[0]
     state.armies[from] = 5
     expect(applyAction(state, player, { type: 'transfer', from, to, count: 5 })).toBeNull()
-    expect(applyAction(state, player, { type: 'transfer', from, to: targetsOf(state.owner, from)[0] ?? from, count: 1 })).toBeNull()
+    expect(applyAction(state, player, { type: 'transfer', from, to: targetsOf(state, from)[0] ?? from, count: 1 })).toBeNull()
     const moved = applyAction(state, player, { type: 'transfer', from, to, count: 4 })!
     expect(moved.armies[from]).toBe(1)
     expect(currentPlayer(moved)).not.toBe(player)

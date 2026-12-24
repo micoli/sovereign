@@ -1,7 +1,7 @@
 import type { HostGame } from '@micoli/p2p-game'
 import { decide } from '../bots/bot.ts'
 import { type BotProfile, DIFFICULTIES, TEMPERS } from '../bots/profile.ts'
-import { TERRITORIES } from '../content/archipelago.ts'
+import { isMapId } from '../content/maps/index.ts'
 import { CAPITAL_SECONDS, MAX_PLAYERS, MIN_PLAYERS } from '../content/ruleset.ts'
 import { applyAction, currentPlayer, expireTurn } from '../rules/engine.ts'
 import { createGame } from '../rules/setup.ts'
@@ -46,7 +46,7 @@ export const diceSeconds = (event: Extract<GameEvent, { type: 'assault' }>, fast
 
 const emptyState = (): MatchState => ({
   host: '',
-  settings: { maxRounds: null, turnSeconds: 60, fastBots: false },
+  settings: { map: 'archipelago', maxRounds: null, turnSeconds: 60, fastBots: false },
   seats: [],
   players: [],
   game: null,
@@ -166,7 +166,7 @@ export class Match implements HostGame<GameProtocol> {
       return
     }
     if (action.kind === 'ping') {
-      if (this.state.game && TERRITORIES[action.territory]) this.signal({ kind: 'ping', territory: action.territory }, id)
+      if (this.state.game?.owner[action.territory] !== undefined) this.signal({ kind: 'ping', territory: action.territory }, id)
       return
     }
     if (this.state.game) return
@@ -304,7 +304,9 @@ export class Match implements HostGame<GameProtocol> {
     const next = { ...this.state.settings, ...changes }
     if (!(TURN_SECONDS as readonly unknown[]).includes(next.turnSeconds)) return
     if (!(MAX_ROUNDS as readonly unknown[]).includes(next.maxRounds)) return
-    if (this.state.game && (changes.turnSeconds !== undefined || changes.maxRounds !== undefined)) return
+    if (next.map !== undefined && !isMapId(next.map)) return
+    const { map, turnSeconds, maxRounds } = changes
+    if (this.state.game && [map, turnSeconds, maxRounds].some((change) => change !== undefined)) return
     this.state.settings = next
     this.touch()
   }
@@ -321,10 +323,10 @@ export class Match implements HostGame<GameProtocol> {
     if (!this.canStart) return
     this.state.seats = this.state.seats.filter((seat) => seat.connected)
     const players = this.state.seats.filter((seat) => seat.color !== null).map((seat) => seat.id)
-    const { maxRounds, turnSeconds } = this.state.settings
+    const { map, maxRounds, turnSeconds } = this.state.settings
     const seed = Math.floor(this.random() * 2 ** 32)
     this.state.players = players
-    this.state.game = createGame(seed, players.length, maxRounds ?? undefined)
+    this.state.game = createGame(seed, players.length, maxRounds ?? undefined, map)
     this.state.remaining = turnSeconds === null ? 0 : CAPITAL_SECONDS
     this.state.hold = 0
     this.state.pause = BOT_STEP_SECONDS

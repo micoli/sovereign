@@ -1,4 +1,3 @@
-import { TERRITORIES } from '../content/archipelago.ts'
 import { ENDING_CHANCES, FORCED_TRADE_HAND, SYMBOLS } from '../content/ruleset.ts'
 import { bestTrade, holds, tradeValue, withoutDecrees } from './decrees.ts'
 import { attackerLosses, diceFor } from './odds.ts'
@@ -17,7 +16,8 @@ const log = (state: GameState, event: GameEvent) => {
   state.events = [...state.events, { ...event, id: state.eventId }].slice(-EVENTS_KEPT)
 }
 
-const isTerritory = (id: unknown): id is number => Number.isInteger(id) && (id as number) >= 0 && (id as number) < TERRITORIES.length
+const isTerritory = ({ owner }: GameState, id: unknown): id is number =>
+  Number.isInteger(id) && (id as number) >= 0 && (id as number) < owner.length
 
 const isCount = (value: unknown, max: number): value is number =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= max
@@ -81,7 +81,7 @@ const endTurn = (state: GameState) => {
 }
 
 const chooseCapital = (state: GameState, player: number, { territory }: ActionOf<'capital'>) => {
-  if (state.phase !== 'capitals' || !isTerritory(territory) || state.owner[territory] !== player) return false
+  if (state.phase !== 'capitals' || !isTerritory(state, territory) || state.owner[territory] !== player) return false
   state.capitals[player] = territory
   return true
 }
@@ -101,7 +101,7 @@ const trade = (state: GameState, player: number, { symbols }: ActionOf<'trade'>)
 const reinforce = (state: GameState, player: number, { placements }: ActionOf<'reinforce'>) => {
   if (state.phase !== 'reinforce' || mustTrade(state) || typeof placements !== 'object' || placements === null) return false
   const entries = Object.entries(placements).map(([id, count]) => [Number(id), count] as const)
-  if (!entries.every(([id, count]) => isTerritory(id) && state.owner[id] === player && isCount(count, state.reserve))) return false
+  if (!entries.every(([id, count]) => isTerritory(state, id) && state.owner[id] === player && isCount(count, state.reserve))) return false
   const total = entries.reduce((sum, [, count]) => sum + count, 0)
   if (total < 1 || total > state.reserve) return false
   entries.forEach(([id, count]) => {
@@ -119,8 +119,8 @@ const reinforce = (state: GameState, player: number, { placements }: ActionOf<'r
 const roll = (state: GameState, dice: number) => Array.from({ length: dice }, () => 1 + randomBelow(state, 6)).sort((a, b) => b - a)
 
 const assault = (state: GameState, player: number, { from, to, total }: ActionOf<'assault'>) => {
-  if (state.phase !== 'assault' || !isTerritory(from) || !isTerritory(to)) return false
-  if (state.owner[from] !== player || state.armies[from] < 2 || !targetsOf(state.owner, from).includes(to)) return false
+  if (state.phase !== 'assault' || !isTerritory(state, from) || !isTerritory(state, to)) return false
+  if (state.owner[from] !== player || state.armies[from] < 2 || !targetsOf(state, from).includes(to)) return false
   const defender = state.owner[to]
   const before = { from: state.armies[from], to: state.armies[to] }
   let attack: number[] = []
@@ -155,6 +155,7 @@ const assault = (state: GameState, player: number, { from, to, total }: ActionOf
   if (!conquered) return true
   state.owner[to] = player
   state.conquered = true
+  state.captures = [...(state.captures ?? []), { round: state.round, player, defender }]
   state.phase = 'advance'
   const max = state.armies[from] - 1
   state.advance = { from, to, min: Math.min(attack.length, max), max }
@@ -191,8 +192,8 @@ const advance = (state: GameState, _player: number, { count }: ActionOf<'advance
 }
 
 const transfer = (state: GameState, player: number, { from, to, count }: ActionOf<'transfer'>) => {
-  if (state.phase !== 'assault' || !isTerritory(from) || !isTerritory(to)) return false
-  if (state.owner[from] !== player || !isCount(count, state.armies[from] - 1) || !reachable(state.owner, from).includes(to)) return false
+  if (state.phase !== 'assault' || !isTerritory(state, from) || !isTerritory(state, to)) return false
+  if (state.owner[from] !== player || !isCount(count, state.armies[from] - 1) || !reachable(state, from).includes(to)) return false
   state.armies[from] -= count
   state.armies[to] += count
   log(state, { type: 'transfer', player, from, to, count })
@@ -233,7 +234,7 @@ export const drawCapitals = (state: GameState): GameState => {
 
 const placeAtRandom = (state: GameState, player: number) => {
   const held = territoriesOf(state, player)
-  const borders = held.filter((id) => targetsOf(state.owner, id).length > 0)
+  const borders = held.filter((id) => targetsOf(state, id).length > 0)
   const placements: Record<number, number> = {}
   for (let i = 0; i < state.reserve; i++) {
     const id = pick(state, borders.length > 0 ? borders : held)

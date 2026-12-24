@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { REGIONS, SEA_ROUTES, TERRITORIES } from './archipelago.ts'
-import { contains } from './geometry.ts'
+import { contains } from '../geometry.ts'
+import { MAP_IDS, mapOf } from './index.ts'
 
-describe('archipelago', () => {
-  it('has thirty uniquely named territories in six regions', () => {
+describe.each(MAP_IDS)('%s', (map) => {
+  const { territories: TERRITORIES, regions: REGIONS, routes: SEA_ROUTES } = mapOf({ map })
+
+  it('has thirty uniquely named territories, each in one region', () => {
     expect(TERRITORIES).toHaveLength(30)
     expect(new Set(TERRITORIES.map((territory) => territory.name)).size).toBe(30)
     expect(REGIONS.flatMap((region) => region.territories).sort((a, b) => a - b)).toEqual(TERRITORIES.map((territory) => territory.id))

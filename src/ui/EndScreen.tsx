@@ -3,10 +3,10 @@ import { useI18n } from '../i18n/language.ts'
 import { standingOf } from '../rules/standing.ts'
 import type { GameView } from '../rules/types.ts'
 import { leave, useGame } from '../store/gameStore.ts'
+import { Curve } from './Curve.tsx'
 import { Emblem } from './Emblem.tsx'
 import { enamel } from './enamel.ts'
 import { Key } from './Key.tsx'
-import { ScoreCurve } from './ScoreCurve.tsx'
 import { usePlayers } from './usePlayers.ts'
 
 export const EndScreen = ({ view, onHide }: { view: GameView; onHide: () => void }) => {
@@ -44,7 +44,7 @@ export const EndScreen = ({ view, onHide }: { view: GameView; onHide: () => void
           ))}
         </ol>
         <h2>{t.end.curve}</h2>
-        <ScoreCurve scores={view.scores} players={players} label={t.end.curve} />
+        <Curve rows={view.scores.map((values, at) => ({ at, values }))} players={players} label={t.end.curve} />
         {!controls && <p>{t.end.waitHost}</p>}
         <div className="keys">
           {controls ? (

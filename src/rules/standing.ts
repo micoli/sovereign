@@ -1,4 +1,4 @@
-import { REGIONS, TERRITORIES } from '../content/archipelago.ts'
+import { mapOf } from '../content/maps/index.ts'
 import {
   CAPITAL_POINTS,
   CAPITALS_TO_DOMINATE,
@@ -8,7 +8,8 @@ import {
 } from '../content/ruleset.ts'
 import type { GameState } from './types.ts'
 
-type Board = Pick<GameState, 'owner' | 'armies' | 'capitals'>
+type Board = Pick<GameState, 'map' | 'owner' | 'armies' | 'capitals'>
+type Holdings = Pick<Board, 'map' | 'owner'>
 
 export interface Standing {
   territories: number
@@ -19,10 +20,12 @@ export interface Standing {
 }
 
 export const territoriesOf = ({ owner }: Pick<Board, 'owner'>, player: number) =>
-  TERRITORIES.filter((territory) => owner[territory.id] === player).map((territory) => territory.id)
+  owner.flatMap((holder, id) => (holder === player ? [id] : []))
 
-export const regionBonus = ({ owner }: Pick<Board, 'owner'>, player: number) =>
-  REGIONS.filter((region) => region.territories.every((id) => owner[id] === player)).reduce((sum, region) => sum + region.bonus, 0)
+export const regionBonus = (board: Holdings, player: number) =>
+  mapOf(board)
+    .regions.filter((region) => region.territories.every((id) => board.owner[id] === player))
+    .reduce((sum, region) => sum + region.bonus, 0)
 
 export const capitalsHeld = ({ owner, capitals }: Pick<Board, 'owner' | 'capitals'>, player: number) =>
   capitals.filter((capital) => capital !== null && owner[capital] === player).length
@@ -61,10 +64,12 @@ export const leaders = (board: Board, players: readonly number[]): number[] => {
 }
 
 // Territories linked to this one through a chain held by the same player, itself excluded.
-export const reachable = (owner: readonly number[], from: number): number[] => {
+export const reachable = (board: Holdings, from: number): number[] => {
+  const { owner } = board
+  const { territories } = mapOf(board)
   const reached = new Set([from])
   reached.forEach((id) => {
-    TERRITORIES[id].neighbors.forEach((other) => {
+    territories[id].neighbors.forEach((other) => {
       if (owner[other] === owner[from]) reached.add(other)
     })
   })
@@ -72,5 +77,5 @@ export const reachable = (owner: readonly number[], from: number): number[] => {
   return [...reached]
 }
 
-export const targetsOf = (owner: readonly number[], from: number) =>
-  TERRITORIES[from].neighbors.filter((other) => owner[other] !== owner[from])
+export const targetsOf = (board: Holdings, from: number) =>
+  mapOf(board).territories[from].neighbors.filter((other) => board.owner[other] !== board.owner[from])

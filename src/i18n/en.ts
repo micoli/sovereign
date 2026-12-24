@@ -34,6 +34,7 @@ export const en: Messages = {
     needPlayers: 'At least two players are needed, all of them ready.',
     invite: 'Invite',
     leave: 'Leave',
+    map: 'Map',
     turnSeconds: 'Time per turn',
     noClock: 'No limit',
     seconds: '{count} s',
@@ -41,6 +42,7 @@ export const en: Messages = {
     autoRounds: 'Auto',
     botSpeed: 'Fast bots',
   },
+  maps: { archipelago: 'Archipelago', europe: 'Europe', world: 'World', crown: 'Crown' },
   difficulty: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },
   temper: { expansive: 'expansive', careful: 'careful', vengeful: 'vengeful' },
   invite: {
@@ -119,6 +121,8 @@ export const en: Messages = {
   scores: {
     title: 'Score',
     rule: '1 point per territory, the bonus of each region held, 3 points per capital.',
+    curve: 'Territories and conquests',
+    curveHint: 'One dot per conquest, one vertical line per round.',
     regions: 'Regions',
     held: '{count}/{total}',
     capitals: { one: '{count} capital', other: '{count} capitals' },

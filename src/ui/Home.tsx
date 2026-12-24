@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react'
+import { mapOf } from '../content/maps/index.ts'
 import { fill } from '../i18n/fill.ts'
 import { useI18n } from '../i18n/language.ts'
 import { NAME_LENGTH } from '../match/constants.ts'
@@ -55,7 +56,7 @@ export const Home = ({ invitation }: { invitation: JoinTarget | null }) => {
   return (
     <main className="home">
       <header>
-        <MapArt />
+        <MapArt map={mapOf({})} mixed />
         <h1>{t.title}</h1>
         <p>{t.home.tagline}</p>
       </header>

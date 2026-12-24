@@ -1,3 +1,4 @@
+import type { MapId } from '../content/maps/types.ts'
 import type { DecreeSymbol } from '../content/ruleset.ts'
 
 export type Phase = 'capitals' | 'reinforce' | 'assault' | 'advance' | 'ended'
@@ -33,8 +34,16 @@ export type GameEvent =
 
 export type LoggedEvent = GameEvent & { id: number }
 
+export interface Capture {
+  round: number
+  player: number
+  defender: number
+}
+
 export interface GameState {
   rng: number
+  // Missing from the games saved before there was a choice.
+  map?: MapId
   phase: Phase
   // Territory id to player, and to its number of armies.
   owner: number[]
@@ -56,6 +65,8 @@ export interface GameState {
   // Set when an elimination interrupts the assaults with a forced trade.
   interrupted: boolean
   scores: number[][]
+  // Every conquest of the game; missing from those saved by an older version.
+  captures?: Capture[]
   ending: Ending | null
   winners: number[]
   events: LoggedEvent[]

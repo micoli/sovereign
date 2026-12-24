@@ -1,5 +1,5 @@
 import { type Mesh, PerspectiveCamera, Plane, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three'
-import { BOARD, TERRITORIES } from '../content/archipelago.ts'
+import type { GameMap } from '../content/maps/types.ts'
 
 interface View {
   x: number
@@ -7,7 +7,7 @@ interface View {
   size: number
 }
 
-type Box = typeof BOARD
+type Box = GameMap['bounds']
 
 const TILT = 0.62
 const HOLD_MS = 420
@@ -26,6 +26,7 @@ export class Stage {
   onFrame: (time: number) => boolean = () => false
   private readonly camera = new PerspectiveCamera(22, 1, 1, 200)
   private readonly host: HTMLElement
+  private readonly map: GameMap
   private readonly observer: ResizeObserver
   private view: View = { x: 5, z: 7, size: 12 }
   private goal: View = { ...this.view }
@@ -33,7 +34,8 @@ export class Stage {
   private focus: readonly number[] | null = null
   private awake = true
 
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement, map: GameMap) {
+    this.map = map
     this.host = host
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
     host.append(this.renderer.domElement)
@@ -64,7 +66,7 @@ export class Stage {
       this.goal = { ...this.home }
       return
     }
-    const points = ids.flatMap((id) => TERRITORIES[id].outline)
+    const points = ids.flatMap((id) => this.map.territories[id].outline)
     const xs = points.map((p) => p[0])
     const zs = points.map((p) => p[1])
     const fitted = this.fit({ minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) })
@@ -73,7 +75,7 @@ export class Stage {
 
   // Where a territory is on the page, in pixels from the corner of the board.
   locate(id: number) {
-    const [x, z] = TERRITORIES[id].center
+    const [x, z] = this.map.territories[id].center
     const p = new Vector3(x, 0.4, z).project(this.camera)
     return { x: ((p.x + 1) / 2) * this.host.clientWidth, y: ((1 - p.y) / 2) * this.host.clientHeight }
   }
@@ -124,7 +126,7 @@ export class Stage {
     this.renderer.setSize(width, height)
     this.camera.aspect = width / height
     this.camera.updateProjectionMatrix()
-    this.home = this.fit(BOARD)
+    this.home = this.fit(this.map.bounds)
     this.frame(this.focus)
     this.view = { ...this.goal }
   }
@@ -151,9 +153,10 @@ export class Stage {
   }
 
   private pan(dx: number, dy: number) {
+    const { minX, maxX, minZ, maxZ } = this.map.bounds
     const perPixel = this.ground(1).distanceTo(this.ground(-1)) / this.host.clientWidth
-    this.goal.x = Math.min(BOARD.maxX - 1, Math.max(BOARD.minX + 1, this.goal.x - dx * perPixel))
-    this.goal.z = Math.min(BOARD.maxZ - 1, Math.max(BOARD.minZ + 1, this.goal.z - dy * perPixel))
+    this.goal.x = Math.min(maxX - 1, Math.max(minX + 1, this.goal.x - dx * perPixel))
+    this.goal.z = Math.min(maxZ - 1, Math.max(minZ + 1, this.goal.z - dy * perPixel))
   }
 
   private listen() {

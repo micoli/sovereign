@@ -51,6 +51,31 @@ describe('lobby', () => {
     expect(viewOf(match).phase).toBe('capitals')
   })
 
+  it('plays on the map chosen in the lobby, which no longer changes afterwards', () => {
+    const match = lobby()
+    match.controls.addBot('normal')
+    match.controls.configure({ map: 'world' })
+    match.controls.configure({ map: 'atlantis' as 'world' })
+    match.controls.start()
+    match.controls.configure({ map: 'crown' })
+    expect(viewOf(match).map).toBe('world')
+    expect(match.snapshotFor('host').settings.map).toBe('world')
+  })
+
+  it('goes on with a game saved before there was a choice of maps', () => {
+    const match = lobby()
+    match.controls.addBot('normal')
+    match.controls.start()
+    const { settings, game, ...rest } = match.save()
+    const { map: _chosen, ...oldSettings } = settings
+    const { map: _played, captures: _captures, ...oldGame } = game!
+    const restored = new Match({ ...rest, settings: oldSettings, game: oldGame })
+    restored.controls.configure({ fastBots: true })
+    restored.disconnect('host')
+    for (let i = 0; i < 90 && viewOf(restored).phase !== 'ended'; i++) run(restored, 60)
+    expect(viewOf(restored).phase).toBe('ended')
+  })
+
   it('refuses a colour already taken', () => {
     const match = lobby()
     match.add('ann', 'Ann')

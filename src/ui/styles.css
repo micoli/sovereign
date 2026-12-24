@@ -983,6 +983,47 @@ h3 {
 .colors .disc:disabled {
   opacity: 0.25;
 }
+.maps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.maps legend {
+  padding: 0 0 6px;
+}
+.maps label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  background: #ffc414;
+  font-weight: 700;
+}
+.maps input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+}
+.maps label:has(:checked) {
+  outline: 4px solid var(--red);
+}
+.maps label:has(:focus-visible) {
+  outline: 4px solid var(--ink);
+}
+.maps:disabled label:not(:has(:checked)) {
+  opacity: 0.45;
+}
+.maps .map-art {
+  position: static;
+  width: 100%;
+  height: 78px;
+}
 .settings {
   display: grid;
   gap: 6px;

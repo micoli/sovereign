@@ -1,4 +1,3 @@
-import { TERRITORIES } from '../content/archipelago.ts'
 import { fill } from '../i18n/fill.ts'
 import { useI18n } from '../i18n/language.ts'
 import { reachable, targetsOf } from '../rules/standing.ts'
@@ -8,11 +7,13 @@ import { Duel } from './Duel.tsx'
 import { Key } from './Key.tsx'
 import { Say } from './Say.tsx'
 import { canAttackFrom, EMPTY_TABLE, useTable } from './table.ts'
+import { useMap } from './useMap.ts'
 
 const cancel = () => useTable.setState(EMPTY_TABLE)
 
 export const AssaultPanel = ({ view }: { view: GameView }) => {
   const { t } = useI18n()
+  const { territories } = useMap()
   const { selected, target } = useTable()
   const rolling = useGame((state) => state.rolling)
   const words = t.game.assault
@@ -45,14 +46,14 @@ export const AssaultPanel = ({ view }: { view: GameView }) => {
       </>
     )
   }
-  const attacking = targetsOf(view.owner, selected).length > 0
+  const attacking = targetsOf(view, selected).length > 0
   return (
     <>
-      <Say title={TERRITORIES[selected].name} hint={attacking ? fill(words.choose, { count: view.armies[selected] }) : words.noTarget} />
+      <Say title={territories[selected].name} hint={attacking ? fill(words.choose, { count: view.armies[selected] }) : words.noTarget} />
       <div className="keys">
         <Key
           data-key="transfer"
-          disabled={rolling || reachable(view.owner, selected).length === 0}
+          disabled={rolling || reachable(view, selected).length === 0}
           onClick={() => useTable.setState({ transferring: true })}
         >
           {t.game.transfer.open}

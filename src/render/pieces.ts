@@ -57,15 +57,16 @@ const printed = (geometry: PlaneGeometry, map: CanvasTexture) =>
 
 export interface Numeral {
   mesh: Mesh
-  write: (value: number, color: string, draft: boolean) => void
+  // `plate` outlines the number, for it to be read where it overflows on the sea.
+  write: (value: number, color: string, plate: string, draft: boolean) => void
 }
 
 export const numeral = (): Numeral => {
   const texture = canvasTexture(128, 128, () => {})
   const pen = (texture.image as HTMLCanvasElement).getContext('2d')!
   let written = ''
-  const write = (value: number, color: string, draft: boolean) => {
-    const key = `${value}${color}${draft}`
+  const write = (value: number, color: string, plate: string, draft: boolean) => {
+    const key = `${value}${color}${plate}${draft}`
     if (key === written) return
     written = key
     pen.clearRect(0, 0, 128, 128)
@@ -78,6 +79,12 @@ export const numeral = (): Numeral => {
     pen.font = `${value > 99 ? 50 : value > 9 ? 74 : 92}px "Bowlby One"`
     pen.textAlign = 'center'
     pen.textBaseline = 'middle'
+    if (!draft) {
+      pen.lineJoin = 'round'
+      pen.lineWidth = 16
+      pen.strokeStyle = plate
+      pen.strokeText(String(value), 64, 70)
+    }
     pen.fillStyle = draft ? INK : color
     pen.fillText(String(value), 64, 70)
     texture.needsUpdate = true

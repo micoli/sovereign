@@ -42,7 +42,7 @@ export const Keys: Story = {
 export const Duels: Story = {
   render: () => {
     const view = showMatch(120).view!
-    const pairs = [0, 7, 14, 21].map((from) => [from, targetsOf(view.owner, from)[0]] as const).filter(([, to]) => to !== undefined)
+    const pairs = [0, 7, 14, 21].map((from) => [from, targetsOf(view, from)[0]] as const).filter(([, to]) => to !== undefined)
     return (
       <div style={{ display: 'grid', gap: 14 }}>
         {pairs.map(([from, to]) => (

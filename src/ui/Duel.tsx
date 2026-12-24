@@ -1,9 +1,9 @@
-import { TERRITORIES } from '../content/archipelago.ts'
 import { useI18n } from '../i18n/language.ts'
 import { conquestChance } from '../rules/odds.ts'
 import type { GameView } from '../rules/types.ts'
 import { Emblem } from './Emblem.tsx'
 import { enamel } from './enamel.ts'
+import { useMap } from './useMap.ts'
 import { usePlayers } from './usePlayers.ts'
 
 const asPercent = (chance: number) => Math.min(99, Math.max(1, Math.round(chance * 100)))
@@ -11,6 +11,7 @@ const asPercent = (chance: number) => Math.min(99, Math.max(1, Math.round(chance
 // Two enamel plates sharing their frame according to the chance of conquest.
 export const Duel = ({ view, from, to }: { view: GameView; from: number; to: number }) => {
   const { t } = useI18n()
+  const { territories } = useMap()
   const players = usePlayers()
   const chance = asPercent(conquestChance(view.armies[from], view.armies[to]))
   const split = Math.min(68, Math.max(36, chance))
@@ -20,7 +21,7 @@ export const Duel = ({ view, from, to }: { view: GameView; from: number; to: num
       <span>
         <Emblem shape={color} />
         <b>{view.armies[id]}</b>
-        <em>{TERRITORIES[id].name}</em>
+        <em>{territories[id].name}</em>
       </span>
     )
   }

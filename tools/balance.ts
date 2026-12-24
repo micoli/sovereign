@@ -1,9 +1,12 @@
 // Plays bots against each other and prints what the numbers of `src/content/ruleset.ts` are tuned on.
 import { type BotProfile, DIFFICULTIES, TEMPERS } from '../src/bots/profile.ts'
 import { simulate } from '../src/bots/simulate.ts'
-import { REGIONS } from '../src/content/archipelago.ts'
+import { isMapId, MAP_IDS, mapOf } from '../src/content/maps/index.ts'
 
 const GAMES = Number(process.argv[2] ?? 500)
+const MAP = process.argv[3] ?? 'archipelago'
+if (!isMapId(MAP)) throw new Error(`unknown map, among ${MAP_IDS.join(', ')}`)
+const { regions: REGIONS } = mapOf({ map: MAP })
 const percent = (part: number, whole: number) => `${((100 * part) / Math.max(1, whole)).toFixed(0)} %`.padStart(5)
 
 for (const players of [2, 3, 4, 5, 6]) {
@@ -16,15 +19,20 @@ for (const players of [2, 3, 4, 5, 6]) {
   for (let seed = 0; seed < GAMES; seed++) {
     const profiles = Array.from({ length: players }, (_, i): BotProfile => ({ difficulty: 'normal', temper: TEMPERS[(i + seed) % 3] }))
     let turn = -1
-    const state = simulate(seed, profiles, ({ owner, round, turn: current, phase }) => {
-      const key = round * 10 + current
-      if (phase !== 'reinforce' || key === turn) return
-      turn = key
-      turns++
-      REGIONS.forEach((region, i) => {
-        if (region.territories.every((id) => owner[id] === owner[region.territories[0]])) held[i]++
-      })
-    })
+    const state = simulate(
+      seed,
+      profiles,
+      ({ owner, round, turn: current, phase }) => {
+        const key = round * 10 + current
+        if (phase !== 'reinforce' || key === turn) return
+        turn = key
+        turns++
+        REGIONS.forEach((region, i) => {
+          if (region.territories.every((id) => owner[id] === owner[region.territories[0]])) held[i]++
+        })
+      },
+      MAP,
+    )
     const share = 1 / state.winners.length
     state.winners.forEach((winner) => {
       seats[state.order.indexOf(winner)] += share
@@ -56,6 +64,8 @@ const duels = DIFFICULTIES.map((strong) => {
     const state = simulate(
       seed,
       Array.from({ length: 4 }, (_, i): BotProfile => ({ difficulty: i === seat ? strong : 'normal', temper: TEMPERS[(i + seed) % 3] })),
+      undefined,
+      MAP,
     )
     if (state.winners.includes(seat)) wins += 1 / state.winners.length
   }
