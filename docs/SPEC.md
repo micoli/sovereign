@@ -1,6 +1,6 @@
 # Sovereign : spécification v1
 
-Jeu de conquête territoriale au tour par tour, de 2 à 6 Joueurs (humains et Bots), dans le navigateur, en ligne ou en solo. Les termes sont définis dans [GLOSSARY.md](../GLOSSARY.md), la décision réseau dans [ADR 0001](adr/0001-host-authority-with-migration.md).
+Jeu de conquête territoriale au tour par tour, de 2 à 6 Joueurs (humains et Bots), dans le navigateur, en ligne ou en solo. Les termes sont définis dans [GLOSSARY.md](../GLOSSARY.md), les règles détaillées et leurs raisons dans les [ADR](adr/README.md), qui font foi.
 
 Les valeurs marquées ⚙ sont des points de départ, à régler par simulation entre Bots.
 
@@ -55,8 +55,8 @@ Les valeurs marquées ⚙ sont des points de départ, à régler par simulation 
 
 ## Carte
 
-- Un archipel fictif d'environ 30 Territoires et 6 Régions, dessiné à la main et décrit en données, plutôt vertical pour remplir un téléphone en portrait.
-- La Carte est validée par test : graphe connexe, voisinages symétriques, chaque Territoire dans une seule Région.
+- Quatre Cartes au choix de l'Hôte : l'Archipel et la Couronne, fictives, l'Europe et le Monde, réelles et simplifiées. 30 Territoires et 6 Régions chacune, 7 pour l'Europe, dessinés à la main et décrits en données ([ADR 0007](adr/0007-maps-as-data.md)).
+- Chaque Carte est validée par test : graphe connexe, voisinages symétriques, chaque Territoire dans une seule Région.
 
 ## Interface
 
@@ -67,7 +67,7 @@ Les valeurs marquées ⚙ sont des points de départ, à régler par simulation 
 - **Caméra** : légère plongée, Carte entière visible, zoom et glissement, sans rotation. Sélectionner un Territoire le cadre avec ses voisins.
 - **Animations** : au plus 1,5 s par Assaut et 3 s par Assaut total.
 - **Armées** : un pion par Territoire, de taille croissante (1-4, 5-9, 10+), toujours accompagné du nombre. Chaque Joueur se distingue par une couleur et un Emblème.
-- Aide interactive courte au premier lancement. Écran de fin avec courbe du Score.
+- Aide interactive courte au premier lancement. Courbe des Territoires et des conquêtes dans le panneau Score, courbe du Score à l'écran de fin.
 
 ## Direction artistique
 
@@ -84,11 +84,11 @@ Les valeurs marquées ⚙ sont des points de départ, à régler par simulation 
 
 - Mêmes règles et mêmes informations qu'un humain. Heuristiques et calcul exact des probabilités.
 - Trois difficultés (facile, normal, difficile) et trois Tempéraments (expansif, prudent, rancunier).
-- Un Tour dure environ 5 s, accélérable en solo.
+- Un Tour dure environ 5 s, accélérable par l'Hôte.
 
 ## Équilibrage
 
-Mesuré par `npm run balance` : 600 parties entre Bots normaux par nombre de Joueurs, le 2026-12-23.
+Mesuré par `npm run balance` : 600 parties entre Bots normaux par nombre de Joueurs, le 2026-12-23, sur l'Archipel.
 
 | Joueurs | Victoires selon l'ordre de jeu | Manches | Domination / Score |
 | --- | --- | --- | --- |
@@ -99,6 +99,8 @@ Mesuré par `npm run balance` : 600 parties entre Bots normaux par nombre de Jou
 | 6 | 16, 16, 14, 16, 16, 22 % | 6,9 | 14 / 86 % |
 
 Seul contre trois Bots normaux (part équitable : 25 %), un Bot facile gagne 11 % des parties, un normal 24 % et un difficile 30 %. Limite : l'écart entre normal et difficile reste modeste, et l'équilibre entre humains n'a pas été mesuré.
+
+Les trois autres Cartes, mesurées le 2026-12-24 sur 200 à 300 parties par nombre de Joueurs, durent autant à 0,5 Manche près.
 
 ## Multijoueur
 
@@ -127,4 +129,4 @@ Seul contre trois Bots normaux (part équitable : 25 %), un Bot facile gagne 11 
 
 ## Hors v1
 
-Replays, musique, éditeur de Carte, deuxième Carte, équipes, tours simultanés, Décrets à pouvoirs, classement, comptes, voix.
+Replays, musique, éditeur de Carte, équipes, tours simultanés, Décrets à pouvoirs, classement, comptes, voix.

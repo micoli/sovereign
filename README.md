@@ -1,12 +1,12 @@
 # Sovereign
 
-*An archipelago, six colours, a single crown.*
+*Four maps, six colours, a single crown.*
 
 Open-source conquest game in the browser, in the family of Risk, for 2 to 6 players or against bots. No game server: the browser of the host runs the game and the others connect peer-to-peer with a code, a link or a QR code. If the host disappears, another player takes over.
 
 **Play: https://micoli.github.io/sovereign/**
 
-Each player founds a secret capital, then conquers territories for up to 12 rounds. Hold enough capitals at the start of your turn, or lead on points at the end. A game lasts 5 to 10 rounds on average. The rules are in [docs/SPEC.md](docs/SPEC.md) and the vocabulary in [GLOSSARY.md](GLOSSARY.md), both in French; the game speaks French and English.
+Each player founds a secret capital, then conquers territories for up to 12 rounds. Hold enough capitals at the start of your turn, or lead on points at the end. A game lasts 5 to 10 rounds on average. Choose between an archipelago, Europe, the world and a ring of islands. The rules are in [docs/SPEC.md](docs/SPEC.md), the reasons behind them in [docs/adr](docs/adr/README.md) and the vocabulary in [GLOSSARY.md](GLOSSARY.md), both in French; the game speaks French and English.
 
 ## Phones
 
@@ -35,7 +35,7 @@ npm run dev
 | `npm test` | Rules, bots, matches and sessions |
 | `npm run test:e2e` | Playwright on the production build |
 | `ONLINE=1 npm run test:e2e` | Also plays between two browsers through the public brokers |
-| `npm run balance` | Hundreds of games between bots, with their length and fairness |
+| `npm run balance` | Hundreds of games between bots, with their length and fairness; `npm run balance 300 world` for another map |
 | `npm run models` | Rebuilds the 3D models from [tools/models/models.ts](tools/models/models.ts) into `public/models` |
 | `npm run glb-viewer` | Shows them, on port 5191 |
 | `npm run icons` | Rebuilds the icons of the app |
@@ -45,7 +45,7 @@ Every push to `main` is tested, then published on GitHub Pages. Errors are repor
 
 ## Code
 
-- `src/content`: map, numbers of the rules, pawns, colours
+- `src/content`: maps, numbers of the rules, pawns, colours
 - `src/rules`: pure and deterministic engine, `applyAction(state, player, action)`
 - `src/bots`: players that only see what a player sees
 - `src/match`: lobby, clock, absences and chat around the engine

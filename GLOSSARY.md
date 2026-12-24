@@ -1,6 +1,6 @@
 # Sovereign
 
-Jeu de conquête territoriale au tour par tour, joué en ligne ou en solo sur une carte fictive.
+Jeu de conquête territoriale au tour par tour, joué en ligne ou en solo.
 
 ## Partie
 
@@ -62,7 +62,7 @@ _Éviter_ : carte
 ## Carte
 
 **Carte** :
-Plateau fictif sur lequel se déroule une partie, composé de Territoires groupés en Régions.
+Plateau, fictif ou inspiré du réel, sur lequel se déroule une partie, composé de Territoires groupés en Régions.
 _Éviter_ : monde, map (une carte à jouer n'est jamais appelée « Carte » seule)
 
 **Territoire** :
